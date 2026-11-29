@@ -87,6 +87,20 @@
 
 ---
 
+
+## 发布（2026-11-29）
+
+| 项 | 值 |
+|---|---|
+| commit | **99557a6** release: v1.13.3（多文件/整工作区审查驱动追踪框） |
+| tag | annotated **v1.13.3**（对象 6db2513） |
+| push | main + tag（SSH over 443） |
+| CI | success |
+| Release | https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.3 |
+| 主包 | 128,009,064 B · digest `sha256:712435b906ccb89425b8f3249c09ddb2c85e27c86bb6703f7429a7d6723f7999` = 本地 ✓ |
+| 视觉包 | 38,408,198 B · digest `sha256:d7924534…a11d3` = 本地 ✓ |
+| 上传 | `create-release-v1.13.3.mjs`（本机需 `node --use-system-ca`；128MB 上传用后台 job） |
+
 ## 冒烟（2026-11-29 19:18–19:24，工作区外）
 
 - 产物核对：zip **128,009,064 B / 3,958 条目 / SHA256 712435B906CCB89425B8F3249C09DDB2C85E27C86BB6703F7429A7D6723F7999 实测与定稿一致**。

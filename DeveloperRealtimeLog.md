@@ -4399,6 +4399,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 
 - 审查 2.0 的 ①②③④⑤ 全部交付（v1.13.0 / 1.13.1 / 1.13.2 / 1.13.3）。
 - 可选下一步 v1.13.4：可分享审查报告（HTML/MD + 轨迹 + 三方对照 + 截图）。
+- **发布**：commit 99557a6 + tag v1.13.3（6db2513）→ push → CI success → GitHub Release 已发布：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.3 （主包 digest sha256:712435b9…f7999、视觉包 sha256:d7924534…a11d3，均与本地一致）。
 - **发布**：commit 658d8a8 + tag v1.13.2（ff05b0c）→ push → CI success → GitHub Release 已发布：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.2 （主包 digest sha256:c9b51c1f…7836e、视觉包 sha256:d7924534…a11d3，均与本地一致）。
 - **发布**：commit `9310e1a` + annotated tag `v1.13.1`（`9573cdd`）→ push → CI success → **GitHub Release 已发布**：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.1
   - 主包 digest `sha256:35fab702…84de9`、视觉包 `sha256:d7924534…a11d3`（均与本地一致）。

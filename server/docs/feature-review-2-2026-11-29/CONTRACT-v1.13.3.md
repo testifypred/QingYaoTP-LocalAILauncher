@@ -1,6 +1,6 @@
 # CONTRACT · v1.13.3 多文件 / 整工作区审查驱动追踪框
 
-> 依赖 v1.11.3 起的 progress 事件与追踪框；本增量把同一套进度解析接进多文件审查。状态：进行中（2026-11-29）。
+> 依赖 v1.11.3 起的 progress 事件与追踪框；本增量把同一套进度解析接进多文件审查。状态：**已实现并已发布 v1.13.3**（2026-11-29，Release https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.3 ）；验收：probe-review-multi-tracker 19/19（含 B7b dirty 修复）、目标回归 214/214（含真 4B 多文件 86/86）、全量 75 条 / 1,666 断言（有效 75/75）、发布包冒烟 244/244。
 
 ## 1. 目标
 
