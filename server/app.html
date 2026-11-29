@@ -1536,6 +1536,19 @@ header::before{display:none!important}
 .cwIssueMem:hover{color:var(--warn);border-color:var(--warn);background:transparent}
 #cwTrackTip{position:absolute;z-index:4;max-width:340px;padding:6px 8px;border-radius:6px;border:1px solid var(--accent);background:var(--panel);color:var(--text);font:11px/1.5 var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;display:none;white-space:pre-wrap}
 
+/* ---- v1.13.2 保存即审：开关条 + 收件箱 ---- */
+.cwWatchBar{display:flex;align-items:center;gap:8px;padding:4px 10px;border-bottom:1px solid var(--line);background:var(--panel-2);flex-wrap:wrap}
+.cwWatchLbl{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-2);cursor:pointer;user-select:none}
+.cwWatchLbl input{width:13px;height:13px;margin:0}
+.cwWatchBar .hintText{font-size:10.5px;color:var(--dim)}
+.cwInbox{max-height:26vh;overflow:auto;border-bottom:1px solid var(--line);background:var(--panel)}
+.cwInbox[hidden]{display:none}
+.cwInboxItem{padding:4px 10px;font:10.5px/1.6 var(--mono);color:var(--text-2);cursor:pointer;border-left:2px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwInboxItem:hover{background:var(--accent-soft);color:var(--text)}
+.cwInboxItem.done{border-left-color:var(--ok)}
+.cwInboxItem.error{border-left-color:var(--err)}
+.cwInboxItem.running,.cwInboxItem.pending{border-left-color:var(--warn)}
+
 </style>
 </head>
 <body>
@@ -2038,6 +2051,15 @@ header::before{display:none!important}
           <button id="cwSaveRun" class="ghost" title="先保存到文件再运行（一键）">保存并运行</button>
           <button id="cwReview">模型审查</button>
         </div>
+        <!-- v1.13.2 保存即审：开关 + 审查收件箱（只审改动段） -->
+        <div id="cwWatchBar" class="cwWatchBar">
+          <label class="cwWatchLbl" title="开启后，保存 workspace\code 里的文件会只审查改动的行（用当前模型，会占用模型）">
+            <input type="checkbox" id="cwWatchChk">保存即审
+          </label>
+          <span id="cwWatchState" class="hintText">已关闭</span>
+          <button id="cwInboxBtn" class="ghost" type="button" hidden>收件箱 0</button>
+        </div>
+        <div id="cwInbox" class="cwInbox" hidden></div>
         <textarea id="cwEditor"></textarea>
         <div id="cwOutput" class="codeOut" hidden></div>
       </div>
@@ -8780,6 +8802,91 @@ async function cloudClearKey() {
 if (cloudSaveEl) cloudSaveEl.onclick = () => cloudSaveConfig();
 if (cloudClearKeyEl) cloudClearKeyEl.onclick = () => cloudClearKey();
 
+
+/* ---- v1.13.2 保存即审：开关 + 收件箱（轮询 /api/code/watch） ---- */
+let cwWatchTimer = null;
+let cwWatchBound = false;
+
+function cwWatchRender(state) {
+  const chk = $('cwWatchChk');
+  const st = $('cwWatchState');
+  const btn = $('cwInboxBtn');
+  const box = $('cwInbox');
+  if (!state) return;
+  const items = Array.isArray(state.inbox) ? state.inbox : [];
+  if (chk) chk.checked = state.enabled === true;
+  if (st) st.textContent = state.enabled
+    ? ('已开启 · 监视 ' + (Number(state.watched) || 0) + ' 个文件' + (state.busy ? ' · 正在审改动…' : (state.lastError ? ' · ' + state.lastError : '')))
+    : '已关闭';
+  if (btn) {
+    btn.hidden = items.length === 0;
+    btn.textContent = '收件箱 ' + items.length;
+  }
+  if (!box) return;
+  box.hidden = items.length === 0;
+  box.textContent = '';
+  items.slice(0, 20).forEach((it) => {
+    const row = document.createElement('div');
+    row.className = 'cwInboxItem ' + String(it.status || 'pending');
+    const ico = it.status === 'done' ? '✓' : it.status === 'error' ? '⚠' : '⏳';
+    const cnt = it.status === 'done' ? ((it.issues || []).length + ' 个问题') : it.status === 'error' ? '失败' : '排队/审查中';
+    row.textContent = ico + ' ' + it.path + ' · ' + (it.summary || '改动') + ' · ' + cnt + (it.seconds ? ' · ' + it.seconds + 's' : '') + (it.memorySkipped ? ' · 记忆忽略 ' + it.memorySkipped : '');
+    row.title = (it.error || it.summary || '') + (it.status === 'done' ? '（点一下打开文件并显示问题）' : '');
+    row.onclick = () => cwWatchOpenItem(it);
+    box.appendChild(row);
+  });
+}
+
+async function cwWatchPoll() {
+  if (!codeModal || codeModal.hidden) return;
+  if (!localToken) { try { await refresh(); } catch {} }
+  const r = await fetch('/api/code/watch', { headers: { 'x-local-token': localToken } });
+  if (r.ok) cwWatchRender(await r.json());
+}
+
+async function cwWatchSet(enabled) {
+  if (!localToken) { try { await refresh(); } catch {} }
+  const r = await fetch('/api/code/watch', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-local-token': localToken },
+    body: JSON.stringify({ enabled: !!enabled }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { showToast('保存即审开关失败：' + ((j.error && j.error.message) || r.status), 'err', 4200); return; }
+  cwWatchRender(j);
+  showToast(enabled ? '已开启「保存即审」：保存文件后只审改动的行' : '已关闭「保存即审」', enabled ? 'ok' : 'warn', 3000);
+}
+
+/** 点收件箱条目：打开对应文件，把这次增量审查的问题铺到审查面板 */
+async function cwWatchOpenItem(it) {
+  try {
+    if (it.path) await cwOpenFile(it.path);
+    if (it.status === 'done') {
+      cwApplyFindings({ summary: '保存即审：' + (it.summary || ''), issues: Array.isArray(it.issues) ? it.issues : [], memorySkipped: Number(it.memorySkipped) || 0 });
+    } else if (it.status === 'error') {
+      cwSetReviewState('保存即审失败：' + (it.error || '未知错误'), 'err');
+    } else {
+      cwSetReviewState('这条改动还在排队/审查中…', '');
+    }
+    cwApplyReviewOpen(true);
+  } catch (e) {
+    showToast('打开收件箱条目失败：' + (e && e.message ? e.message : e), 'err', 4200);
+  }
+}
+
+function cwWatchBoot() {
+  if (!cwWatchBound) {
+    cwWatchBound = true;
+    const chk = $('cwWatchChk');
+    if (chk) chk.onchange = () => cwWatchSet(chk.checked).catch(() => {});
+    const btn = $('cwInboxBtn');
+    if (btn) btn.onclick = () => cwWatchPoll().catch(() => {});
+  }
+  if (cwWatchTimer) return;
+  cwWatchTimer = setInterval(() => { cwWatchPoll().catch(() => {}); }, 3000);
+  cwWatchPoll().catch(() => {});
+}
+
 async function openCodePanel(path) {
   codeModal.hidden = false;
   cwInitNewLang();
@@ -8805,6 +8912,7 @@ async function openCodePanel(path) {
   }
   cwEnsureEditor();
   setTimeout(() => { if (cwCM) cwCM.refresh(); }, 60);
+  cwWatchBoot();
 }
 
 function closeCodePanel() {

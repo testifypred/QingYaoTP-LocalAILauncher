@@ -109,6 +109,8 @@ foreach ($need in @(
     (Join-Path $Server 'code-review-multi.mjs'),
   # v1.13.1 审查记忆（app.mjs import 了它）；漏了整包起不来（同 vision-pack / code-review-multi 的老账）
   (Join-Path $Server 'review-memory.mjs'),
+  # v1.13.2 保存即审（app.mjs import 了它）；漏了整包起不来
+  (Join-Path $Server 'review-incremental.mjs'),
     (Join-Path $Server 'debug.html'),
     (Join-Path $Server 'localai-debug.mjs'),
     (Join-Path $Server 'localai-debug.cmd'),
@@ -188,6 +190,8 @@ Copy-Item (Join-Path $Server 'vision-pack.mjs') $AppDir -Force
 Copy-Item (Join-Path $Server 'code-review-multi.mjs') $AppDir -Force
 # v1.13.1 审查记忆：app.mjs import 的纯函数模块（指纹 / 去重 / 误报抑制）；漏了整包起不来
 Copy-Item (Join-Path $Server 'review-memory.mjs') $AppDir -Force
+# v1.13.2 保存即审：增量审查纯函数模块（变更段计算 / 提示词）；漏了整包起不来
+Copy-Item (Join-Path $Server 'review-incremental.mjs') $AppDir -Force
 Copy-Item (Join-Path $Server 'debug.html') $AppDir -Force
 Copy-Item (Join-Path $Server 'localai-debug.mjs') $AppDir -Force
 Copy-Item (Join-Path $Server 'localai-debug.cmd') $AppDir -Force

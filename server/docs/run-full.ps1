@@ -1,4 +1,4 @@
-﻿﻿
+﻿
 $base='http://127.0.0.1:8099'
 $cdp='http://127.0.0.1:9333'
 $out = if ($env:FULL_PROBE_OUT) { $env:FULL_PROBE_OUT } else { $PSScriptRoot }
@@ -168,6 +168,8 @@ $probes=@(
 @{n='probe-review-trail'; a=@($base,$cdp); t=150},
 # 2026-11-29（v1.13.1）：审查记忆 / 误报抑制（纯函数 + API + UI，确定性）
 @{n='probe-review-memory'; a=@($base,$cdp); t=150},
+# 2026-11-29（v1.13.2）：保存即审 / 增量审查 + 审查收件箱（纯函数 + API + 检测 + UI）
+@{n='probe-review-incremental'; a=@($base,$cdp); t=150},
   @{n='probe-formula-find'; a=@($cdp); t=150},
   @{n='probe-timestamps'; a=@($base,$cdp); t=180},
   @{n='probe-small-features'; a=@($cdp); t=220},

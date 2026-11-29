@@ -17,6 +17,8 @@ import { spawn, spawnSync } from "node:child_process";
 import { extractTextBuffer } from "./doc-extract.mjs";
 // 审查记忆 / 误报抑制（v1.13.1）：纯函数 + 本地 json 存储
 import { loadMemory, saveMemory, markMemory, clearMemory, applyReviewMemory, issueFingerprint, normalizeText, emptyMemory } from "./review-memory.mjs";
+// 保存即审 / 增量审查（v1.13.2）：变更段计算 + 提示词（纯函数），watch 收件箱在 app.mjs 里
+import { computeHunks, buildIncrementalPrompt, clampIncrementalIssues, hashText, splitLines, summarizeHunks, INCREMENTAL_SYSTEM } from "./review-incremental.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { getLlama, resolveChatWrapper, LlamaChatSession, TokenMeter, defineChatSessionFunction, DraftSequenceTokenPredictor } from "node-llama-cpp";
@@ -30,6 +32,11 @@ import { buildMultiPlan, normalizeMultiPaths, isUnderCodeDir, multiReviewPrompt,
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** 审查记忆落盘位置（v1.13.1）：<程序目录>\data\review-memory.json；LOCALAI_REVIEW_MEMORY 可覆盖（探针用临时目录） */
 const REVIEW_MEMORY_FILE = process.env.LOCALAI_REVIEW_MEMORY || path.join(HERE, "..", "data", "review-memory.json");
+/** 保存即审（v1.13.2）：盯 workspace\code，保存后只审「变了的段」；默认关（自动调模型，用户显式开） */
+const REVIEW_WATCH_MS = Math.max(1500, Math.min(60000, Number(process.env.LOCALAI_REVIEW_WATCH_MS) || 4000));
+const REVIEW_INBOX_MAX = Math.max(5, Math.min(200, Number(process.env.LOCALAI_REVIEW_INBOX_MAX) || 50));
+const REVIEW_WATCH_MAX_CHARS = 200 * 1024;
+const reviewWatch = { enabled: false, timer: null, snaps: new Map(), inbox: [], seq: 0, busy: false, lastTickAt: 0, lastError: "" };
 /**
  * 模型目录：环境变量 MODEL_DIR 优先（发布包由 Launcher.cs 按 config.ini 注入，留空＝<安装目录>\models）；
  * 开发态退化成 server 的上一级（本仓库里就是仓库根）——不写死任何盘符或绝对路径。
@@ -48,7 +55,7 @@ const DEBUG_UI = path.join(HERE, "debug.html");
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 /** 版本号：发版只改这一处；server\package.json 的 version 必须与它一致（probe-version 会查） */
-const APP_VERSION = "1.13.1";
+const APP_VERSION = "1.13.2";
 /** 产品正式名（2026-11-01 起）：QingYaoTP AILauncher；QingYaoTP = QingYaoTestifypred */
 const APP_NAME = "QingYaoTP AILauncher";
 const APP_SUB = "本地 AI";
@@ -5109,6 +5116,171 @@ async function handleCodeReviewExport(req, res) {
 }
 
 
+
+// ---------------------------------------------------------------- 保存即审（v1.13.2）
+/** 列 workspace\code 下的文件（只顶层，跳过目录 / 超大 / 二进制） */
+async function reviewWatchList() {
+  const out = [];
+  try {
+    const dir = wsResolve("code");
+    await mkdir(dir, { recursive: true });
+    const items = await readdir(dir, { withFileTypes: true });
+    for (const it of items) {
+      if (!it.isFile()) continue;
+      const full = path.join(dir, it.name);
+      try {
+        const st = await stat(full);
+        if (st.size > REVIEW_WATCH_MAX_CHARS) continue;
+        out.push({ rel: "code/" + it.name, name: it.name, mtime: st.mtimeMs });
+      } catch {}
+    }
+  } catch (e) {
+    reviewWatch.lastError = String(e?.message ?? e).slice(0, 160);
+  }
+  return out;
+}
+
+/** 把一次保存检测到的变更塞进收件箱（不立刻跑模型，由 worker 串行处理） */
+function reviewWatchEnqueue({ rel, name, oldText, newText, hunks }) {
+  const item = {
+    id: "inc-" + (++reviewWatch.seq),
+    path: rel,
+    name,
+    at: Date.now(),
+    status: "pending",
+    hunks,
+    summary: summarizeHunks(hunks),
+    oldChars: String(oldText).length,
+    newChars: String(newText).length,
+    issues: [],
+    memorySkipped: 0,
+    seconds: 0,
+    model: "",
+    error: "",
+  };
+  reviewWatch.inbox.unshift(item);
+  while (reviewWatch.inbox.length > REVIEW_INBOX_MAX) reviewWatch.inbox.pop();
+  return item;
+}
+
+/** watch 的一次 tick：比对快照，发现变更就入队；随后 worker 若空闲就开跑 */
+async function reviewWatchTick() {
+  if (!reviewWatch.enabled) return;
+  reviewWatch.lastTickAt = Date.now();
+  const files = await reviewWatchList();
+  const seen = new Set();
+  for (const f of files) {
+    seen.add(f.rel);
+    let text = "";
+    try { text = await readFile(wsResolve(f.rel), "utf8"); } catch { continue; }
+    if (text.includes("\u0000")) continue;
+    const h = hashText(text);
+    const prev = reviewWatch.snaps.get(f.rel);
+    reviewWatch.snaps.set(f.rel, { hash: h, text, at: Date.now() });
+    // 第一次见到只做基线，不审（否则一开开关就把所有历史文件审一遍）
+    if (!prev || prev.hash === h) continue;
+    const hunks = computeHunks(prev.text, text);
+    if (!hunks.length) continue;
+    reviewWatchEnqueue({ rel: f.rel, name: f.name, oldText: prev.text, newText: text, hunks });
+    log("保存即审：检测到 " + f.rel + " " + summarizeHunks(hunks));
+  }
+  // 文件被删掉：清快照即可
+  for (const key of [...reviewWatch.snaps.keys()]) if (!seen.has(key)) reviewWatch.snaps.delete(key);
+  reviewWatchKick();
+}
+
+/** 串行跑收件箱里的 pending 项（与审查共用 codeJobLocked，不另开锁） */
+function reviewWatchKick() {
+  if (!reviewWatch.enabled || reviewWatch.busy) return;
+  const item = reviewWatch.inbox.find((x) => x.status === "pending");
+  if (!item) return;
+  if (codeJob.busy) return; // 有别的审查在跑：下一 tick 再试
+  reviewWatch.busy = true;
+  item.status = "running";
+  codeJobLocked(async () => {
+    let ctx = null;
+    const t0 = Date.now();
+    try {
+      const pick = await pickCodeJobModel("");
+      let ctxSize = 0, ctxErr = null;
+      for (const size of CODE_REVIEW_CONTEXT_SIZES) {
+        try { ctx = await state.model.createContext({ contextSize: size }); ctxSize = size; break; }
+        catch (e) { ctxErr = e; }
+      }
+      if (!ctx) throw ctxErr ?? new Error("无法创建增量审查用的上下文");
+      const session = new LlamaChatSession({
+        contextSequence: ctx.getSequence(),
+        chatWrapper: state.wrapperNoThink ?? "auto",
+        systemPrompt: INCREMENTAL_SYSTEM,
+      });
+      let text = "";
+      try { text = await readFile(wsResolve(item.path), "utf8"); } catch {}
+      const rows = splitLines(text || "");
+      const prompt = buildIncrementalPrompt({ file: item.name, lang: (item.name.split(".").pop() || ""), intent: "保存即审：只审这次改动", codeLines: rows, hunks: item.hunks });
+      const meta = await session.promptWithMeta(prompt, { maxTokens: 700, temperature: 0.2, signal: undefined });
+      const findings = parseFindingsFromText(String(meta?.responseText ?? ""), rows.length);
+      snapIssuesToCodeLines(findings.issues, text || "");
+      const memHit = applyReviewMemory(loadMemory(REVIEW_MEMORY_FILE), findings.issues, { file: item.name, code: text || "" });
+      item.issues = clampIncrementalIssues(memHit.issues, rows.length);
+      item.memorySkipped = memHit.skipped.length;
+      item.summary = summarizeHunks(item.hunks) + " · " + (findings.summary || "").slice(0, 200);
+      item.status = "done";
+      item.seconds = +((Date.now() - t0) / 1000).toFixed(1);
+      item.model = path.basename(pick.file || "");
+      log("保存即审：" + item.path + " 完成 " + item.issues.length + " 个问题 " + item.seconds + "s（上下文 " + ctxSize + "）");
+    } catch (e) {
+      item.status = "error";
+      item.error = String(e?.message ?? e).slice(0, 300);
+      item.seconds = +((Date.now() - t0) / 1000).toFixed(1);
+      log("保存即审：" + item.path + " 失败 " + item.error);
+    } finally {
+      if (ctx) await ctx.dispose().catch(() => {});
+      reviewWatch.busy = false;
+      reviewWatchKick(); // 还有 pending 就继续（串行）
+    }
+  }).catch(() => { reviewWatch.busy = false; item.status = "error"; item.error = "审查锁异常"; });
+}
+
+function reviewWatchStart() {
+  if (reviewWatch.timer) clearInterval(reviewWatch.timer);
+  reviewWatch.timer = setInterval(() => { reviewWatchTick().catch(() => {}); }, REVIEW_WATCH_MS);
+  if (reviewWatch.timer.unref) reviewWatch.timer.unref();
+}
+function reviewWatchStop() {
+  if (reviewWatch.timer) clearInterval(reviewWatch.timer);
+  reviewWatch.timer = null;
+}
+
+function reviewWatchState() {
+  return {
+    ok: true,
+    enabled: reviewWatch.enabled,
+    intervalMs: REVIEW_WATCH_MS,
+    lastTickAt: reviewWatch.lastTickAt,
+    lastError: reviewWatch.lastError,
+    busy: reviewWatch.busy,
+    watched: reviewWatch.snaps.size,
+    inbox: reviewWatch.inbox.map((x) => ({
+      id: x.id, path: x.path, name: x.name, at: x.at, status: x.status, summary: x.summary,
+      hunks: x.hunks, issues: x.issues, memorySkipped: x.memorySkipped, seconds: x.seconds, model: x.model, error: x.error,
+    })),
+  };
+}
+
+/** 只算计划（不需要模型）：给定当前文件与基线内容 → 变更段（探针/预览用） */
+function reviewIncrementalPlan(body) {
+  const rel = String(body?.path ?? "").trim();
+  const hasCode = typeof body?.code === "string";
+  const baseline = typeof body?.baseline === "string" ? body.baseline : "";
+  const cur = hasCode ? String(body.code) : "";
+  if (!hasCode) throw codeJobError(400, "需要 code（当前内容）");
+  if (!baseline) throw codeJobError(400, "需要 baseline（上次审查时的内容）");
+  const hunks = computeHunks(baseline, cur);
+  const rows = splitLines(cur);
+  const prompt = hunks.length ? buildIncrementalPrompt({ file: rel || "未命名", lang: (rel.split(".").pop() || ""), intent: body?.intent, codeLines: rows, hunks }) : "";
+  return { ok: true, hunks, summary: summarizeHunks(hunks), lineCount: rows.length, promptChars: prompt.length, prompt };
+}
+
 /** v1.13.1：审查记忆 —— GET 列表 / POST mark / POST clear（令牌必需；纯本地 json） */
 function handleReviewMemoryGet(req, res) {
   if (req.headers["x-local-token"] !== LOCAL_TOKEN) return sendJson(res, 403, { error: { message: "缺少或错误的本地令牌（x-local-token）" } });
@@ -5154,6 +5326,54 @@ async function handleReviewMemoryClear(req, res) {
   if (!ok) return sendJson(res, 404, { error: { message: "没有这条记忆" } });
   saveMemory(REVIEW_MEMORY_FILE, mem);
   return sendJson(res, 200, { ok: true, cleared: fp, count: Object.keys(mem.entries || {}).length });
+}
+
+
+/** v1.13.2：保存即审 —— GET 状态/收件箱、POST 开关、POST clear、POST tick（令牌必需） */
+function handleReviewWatchGet(req, res) {
+  if (req.headers["x-local-token"] !== LOCAL_TOKEN) return sendJson(res, 403, { error: { message: "缺少或错误的本地令牌（x-local-token）" } });
+  return sendJson(res, 200, reviewWatchState());
+}
+
+async function handleReviewWatchSet(req, res) {
+  if (req.headers["x-local-token"] !== LOCAL_TOKEN) return sendJson(res, 403, { error: { message: "缺少或错误的本地令牌（x-local-token）" } });
+  let body;
+  try { body = await readBody(req); } catch (e) { return sendJson(res, 400, { error: { message: e?.message ?? "JSON 解析失败" } }); }
+  const want = body?.enabled === true;
+  reviewWatch.enabled = want;
+  if (want) {
+    reviewWatchStart();
+    reviewWatchTick().catch(() => {}); // 立刻做一次基线
+    log("保存即审：已开启（间隔 " + REVIEW_WATCH_MS + "ms）");
+  } else {
+    reviewWatchStop();
+    log("保存即审：已关闭");
+  }
+  return sendJson(res, 200, reviewWatchState());
+}
+
+async function handleReviewWatchClear(req, res) {
+  if (req.headers["x-local-token"] !== LOCAL_TOKEN) return sendJson(res, 403, { error: { message: "缺少或错误的本地令牌（x-local-token）" } });
+  reviewWatch.inbox = [];
+  return sendJson(res, 200, { ok: true, ...reviewWatchState() });
+}
+
+async function handleReviewWatchTick(req, res) {
+  if (req.headers["x-local-token"] !== LOCAL_TOKEN) return sendJson(res, 403, { error: { message: "缺少或错误的本地令牌（x-local-token）" } });
+  if (!reviewWatch.enabled) return sendJson(res, 409, { error: { message: "保存即审未开启" } });
+  await reviewWatchTick();
+  return sendJson(res, 200, reviewWatchState());
+}
+
+async function handleReviewIncrementalPlan(req, res) {
+  if (req.headers["x-local-token"] !== LOCAL_TOKEN) return sendJson(res, 403, { error: { message: "缺少或错误的本地令牌（x-local-token）" } });
+  let body;
+  try { body = await readBody(req); } catch (e) { return sendJson(res, 400, { error: { message: e?.message ?? "JSON 解析失败" } }); }
+  try {
+    return sendJson(res, 200, reviewIncrementalPlan(body));
+  } catch (e) {
+    return sendJson(res, e?.status || 400, { error: { message: String(e?.message ?? e) } });
+  }
 }
 
 /** POST /api/code/review/compare3 —— 三方对照（令牌必需；纯函数，不碰模型 / 不落盘） */
@@ -9349,6 +9569,12 @@ async function handle(req, res) {
   if (req.method === "GET" && url === "/api/code/review/memory") return handleReviewMemoryGet(req, res);
   if (req.method === "POST" && url === "/api/code/review/memory/mark") return handleReviewMemoryMark(req, res);
   if (req.method === "POST" && url === "/api/code/review/memory/clear") return handleReviewMemoryClear(req, res);
+  // v1.13.2：保存即审（watch / 收件箱 / 增量计划），均需本地令牌
+  if (req.method === "GET" && url === "/api/code/watch") return handleReviewWatchGet(req, res);
+  if (req.method === "POST" && url === "/api/code/watch") return handleReviewWatchSet(req, res);
+  if (req.method === "POST" && url === "/api/code/watch/clear") return handleReviewWatchClear(req, res);
+  if (req.method === "POST" && url === "/api/code/watch/tick") return handleReviewWatchTick(req, res);
+  if (req.method === "POST" && url === "/api/code/review/incremental/plan") return handleReviewIncrementalPlan(req, res);
   if (req.method === "POST" && url === "/api/code/review/compare3") return handleCodeReviewCompare3(req, res);
   if (req.method === "GET" && url === "/api/cloud/config") return handleCloudConfigGet(req, res);
   if (req.method === "POST" && url === "/api/cloud/config") return handleCloudConfigPost(req, res);

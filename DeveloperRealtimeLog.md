@@ -4339,6 +4339,37 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 - v1.13.2：保存即审（watch workspace/code，只审 diff hunk，结果进审查收件箱）。
 - v1.13.3：多文件驱动追踪；v1.13.4：可分享审查报告。
 - 遗留：云端/他人复审暂不应用审查记忆。
+---
+
+## 第九十五节（2026-11-29）v1.13.2：保存即审 / 增量审查 + 审查收件箱
+
+> 审查 2.0 第三增量（1.13 线补丁号）。用户反馈「小改动也要整文件重审，太慢且重复报」。
+
+### 一、做了什么
+
+1. **新模块** server/review-incremental.mjs（零依赖）：hashText / splitLines / computeHunks（前缀·后缀裁剪 → 变更段，from/to 用新文件全文行号；add/delete/modify；超长按 maxLines 切块）/ hunkExcerpt / summarizeHunks / buildIncrementalPrompt（变更行 >> 标记 + 全文行号）/ clampIncrementalIssues / INCREMENTAL_SYSTEM。
+2. **后端**（app.mjs）：watch 状态机（默认关，LOCALAI_REVIEW_WATCH_MS 默认 4000，LOCALAI_REVIEW_INBOX_MAX 默认 50）；每 tick 列 workspace/code 顶层文件、比 hash、算变更段入队；worker 串行处理（共用 codeJobLocked，锁忙下个 tick 再试），结果走 parseFindingsFromText → snapIssuesToCodeLines → 审查记忆过滤 → 写回 item。端点：GET/POST /api/code/watch、/tick（未开 409）、/clear、/api/code/review/incremental/plan（不需要模型）。
+3. **前端**：代码面板顶部「保存即审」开关条（#cwWatchChk / #cwWatchState / #cwInboxBtn）+ 收件箱 #cwInbox（3s 轮询）；点条目打开文件并 cwApplyFindings 铺问题卡片；状态色区分 pending/running/done/error。
+4. **打包清单**：主动把 review-incremental.mjs 补进 build-portable.ps1 两处（need + Copy-Item），避免重演 review-memory 漏包事故。
+
+### 二、验证
+
+- 新探针 probe-review-incremental **30/30**（A 纯函数 10 / B plan API 4 / C watch API 5 / D 真实检测 5 / E UI 3 + 前置/收尾）；作者在加载 4B 的实例上连跑两次全绿。
+- 目标回归 **177/177**（incremental 30 + panel-v2 44 + memory 29 + trail 29 + review-stream 45）。
+- 全量 **74 条 / 1,647 断言**：73 PASS + 1（probe-ui-web 百度反爬，环境红；隔离 x2 仍只剩反爬 2 条）= **有效 74/74**。
+- 版本一致性：probe-version 14/14、probe-tui-tools 52/52（1.13.2）。
+
+### 三、踩坑
+
+1. **探针依赖环境态**：D5 原来要求「未加载模型 → worker error」，但 run-full 全程加载模型 → 会 29/30；改成模型无关（done/error 都行，字段与状态合法即可）。教训：探针断言别绑「有没有加载模型」这种运行态。
+2. **UI 轮询覆盖合成状态**：E2 用合成 inbox 调 cwWatchRender，被面板 3s 轮询的在途响应覆盖 → 停轮询 + 重试。顺序跑时前面 UI 探针也可能留轮询，属同类风险。
+3. **PowerShell 模板里的反引号**：写 .ps1 片段时用反引号转义会打断工具侧模板字符串；改用 Node 脚本或 edit 工具。
+
+### 四、遗留 / 下一步
+
+- v1.13.3：多文件/整工作区审查驱动追踪框（复用 progress 解析）。
+- v1.13.4：可分享审查报告（HTML/MD + 轨迹 + 三方对照）。
+- 已知限制：变更段粗粒度（区域内未改行会一起进 prompt）、基线只在内存（重启重建基线不补审）、只看 code/ 顶层且 ≤200KB、删除不审。
 - **发布**：commit `9310e1a` + annotated tag `v1.13.1`（`9573cdd`）→ push → CI success → **GitHub Release 已发布**：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.1
   - 主包 digest `sha256:35fab702…84de9`、视觉包 `sha256:d7924534…a11d3`（均与本地一致）。
   - 冒烟额外验证：包内 `app\review-memory.mjs` 存在（4,986B 同哈希）且包内实例 `GET /api/code/review/memory` = 200（漏打包清单事故确认修复）。
