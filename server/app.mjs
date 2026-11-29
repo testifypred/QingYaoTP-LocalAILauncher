@@ -15,6 +15,8 @@ import { unlinkSync, existsSync, createWriteStream, watch, statSync, readdirSync
 import https from "node:https";
 import { spawn, spawnSync } from "node:child_process";
 import { extractTextBuffer } from "./doc-extract.mjs";
+// 审查记忆 / 误报抑制（v1.13.1）：纯函数 + 本地 json 存储
+import { loadMemory, saveMemory, markMemory, clearMemory, applyReviewMemory, issueFingerprint, normalizeText, emptyMemory } from "./review-memory.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { getLlama, resolveChatWrapper, LlamaChatSession, TokenMeter, defineChatSessionFunction, DraftSequenceTokenPredictor } from "node-llama-cpp";
@@ -26,6 +28,8 @@ import { installVisionPack, removeVisionPack, visionPackInfo, listAvailablePacks
 import { buildMultiPlan, normalizeMultiPaths, isUnderCodeDir, multiReviewPrompt, issueLineTexts, normalizeCrossFindings, multiCrossPrompt, aggregateMultiReview, buildMultiReviewMarkdown, MULTI_MAX_INPUT_FILES, MULTI_CROSS_SYSTEM } from "./code-review-multi.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+/** 审查记忆落盘位置（v1.13.1）：<程序目录>\data\review-memory.json；LOCALAI_REVIEW_MEMORY 可覆盖（探针用临时目录） */
+const REVIEW_MEMORY_FILE = process.env.LOCALAI_REVIEW_MEMORY || path.join(HERE, "..", "data", "review-memory.json");
 /**
  * 模型目录：环境变量 MODEL_DIR 优先（发布包由 Launcher.cs 按 config.ini 注入，留空＝<安装目录>\models）；
  * 开发态退化成 server 的上一级（本仓库里就是仓库根）——不写死任何盘符或绝对路径。
@@ -44,7 +48,7 @@ const DEBUG_UI = path.join(HERE, "debug.html");
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 /** 版本号：发版只改这一处；server\package.json 的 version 必须与它一致（probe-version 会查） */
-const APP_VERSION = "1.13.0";
+const APP_VERSION = "1.13.1";
 /** 产品正式名（2026-11-01 起）：QingYaoTP AILauncher；QingYaoTP = QingYaoTestifypred */
 const APP_NAME = "QingYaoTP AILauncher";
 const APP_SUB = "本地 AI";
@@ -3980,8 +3984,11 @@ async function handleCodeReviewStream(req, res) {
         const findings = parseFindingsFromText(String(jm?.responseText ?? ""), lineCount);
         // v1.7.1：模型常把问题标到空行/注释行，落高亮前先吸到最近的真代码行
         snapIssuesToCodeLines(findings.issues, code);
+        // v1.13.1：按审查记忆过滤「已标误报/已修」的问题（指纹 = 文件+标题+该行代码）
+        const memHit = applyReviewMemory(loadMemory(REVIEW_MEMORY_FILE), findings.issues, { file, code });
+        findings.issues = memHit.issues;
         const seconds = +((Date.now() - t0) / 1000).toFixed(1);
-        send({ type: "findings", summary: findings.summary, issues: findings.issues, parsed: findings.parsed, lineCount });
+        send({ type: "findings", summary: findings.summary, issues: findings.issues, parsed: findings.parsed, lineCount, memorySkipped: memHit.skipped.length, memorySkippedActions: memHit.skipped.slice(0, 20).map((x) => x.action) });
         send({ type: "done", seconds, model: path.basename(pick.file) });
         // v1.7.1：done 之后立刻结束 SSE（浏览器读到流结束就恢复按钮），
         // 别让 ctx.dispose() 的耗时把界面卡在「审查中」，否则这时点「一键纠正」会被当成「停止」。
@@ -4205,7 +4212,10 @@ async function handleCodeReviewMultiStream(req, res) {
             }
             const findings = parseFindingsFromText(String(jm?.responseText ?? ""), lineCount);
             // 行号吸到真代码行 + 带上该行原文（多文件时前端没有代码，靠服务端带回来）
-            const issues = issueLineTexts(snapIssuesToCodeLines(findings.issues, content), content);
+            const issues0 = issueLineTexts(snapIssuesToCodeLines(findings.issues, content), content);
+            // v1.13.1：多文件也用同一条审查记忆（文件 = 该文件的 basename）
+            const memHitMulti = applyReviewMemory(loadMemory(REVIEW_MEMORY_FILE), issues0, { file: info.name, code: content });
+            const issues = memHitMulti.issues;
             const seconds = +((Date.now() - fileT0) / 1000).toFixed(1);
             send({ type: "file-findings", index, total, path: filePath, name: info.name, summary: findings.summary, issues, parsed: findings.parsed, lineCount, seconds });
             const result = { path: filePath, name: info.name, lang: info.lang, lines: lineCount, summary: findings.summary, issues, parsed: findings.parsed, seconds };
@@ -5096,6 +5106,54 @@ async function handleCodeReviewExport(req, res) {
   } catch (e) {
     return sendJson(res, 500, { error: { message: "生成导出失败：" + String(e?.message ?? e).slice(0, 200) } });
   }
+}
+
+
+/** v1.13.1：审查记忆 —— GET 列表 / POST mark / POST clear（令牌必需；纯本地 json） */
+function handleReviewMemoryGet(req, res) {
+  if (req.headers["x-local-token"] !== LOCAL_TOKEN) return sendJson(res, 403, { error: { message: "缺少或错误的本地令牌（x-local-token）" } });
+  const mem = loadMemory(REVIEW_MEMORY_FILE);
+  const entries = Object.entries(mem.entries || {})
+    .map(([fp, e]) => ({ fp, file: e.file, title: e.title, line: e.line, action: e.action, at: e.at }))
+    .sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))
+    .slice(0, 500);
+  return sendJson(res, 200, { ok: true, version: mem.version || 1, file: REVIEW_MEMORY_FILE, count: entries.length, entries });
+}
+
+async function handleReviewMemoryMark(req, res) {
+  if (req.headers["x-local-token"] !== LOCAL_TOKEN) return sendJson(res, 403, { error: { message: "缺少或错误的本地令牌（x-local-token）" } });
+  let body;
+  try { body = await readBody(req); }
+  catch (e) { return sendJson(res, e?.code === "BODY_TOO_LARGE" ? 413 : 400, { error: { message: e?.message ?? "JSON 解析失败" } }); }
+  const file = String(body?.file ?? "").trim();
+  const title = String(body?.title ?? "").trim();
+  const snippet = String(body?.snippet ?? "");
+  if (!file || (!title && !snippet.trim())) return sendJson(res, 400, { error: { message: "需要 file 以及 title 或 snippet（用来算指纹）" } });
+  const mem = loadMemory(REVIEW_MEMORY_FILE);
+  const { fp, entry } = markMemory(mem, { file, title, snippet, line: body?.line, action: body?.action, at: Date.now() });
+  saveMemory(REVIEW_MEMORY_FILE, mem);
+  log("审查记忆：标记 " + entry.action + " " + entry.file + "「" + String(entry.title).slice(0, 40) + "」 fp=" + fp);
+  return sendJson(res, 200, { ok: true, fp, entry, count: Object.keys(mem.entries || {}).length });
+}
+
+async function handleReviewMemoryClear(req, res) {
+  if (req.headers["x-local-token"] !== LOCAL_TOKEN) return sendJson(res, 403, { error: { message: "缺少或错误的本地令牌（x-local-token）" } });
+  let body;
+  try { body = await readBody(req); }
+  catch (e) { return sendJson(res, e?.code === "BODY_TOO_LARGE" ? 413 : 400, { error: { message: e?.message ?? "JSON 解析失败" } }); }
+  const mem = loadMemory(REVIEW_MEMORY_FILE);
+  if (body?.all === true) {
+    mem.entries = {};
+    saveMemory(REVIEW_MEMORY_FILE, mem);
+    log("审查记忆：已清空全部");
+    return sendJson(res, 200, { ok: true, cleared: "all", count: 0 });
+  }
+  const fp = String(body?.fp ?? "").trim();
+  if (!fp) return sendJson(res, 400, { error: { message: "需要 fp，或 all:true 清空" } });
+  const ok = clearMemory(mem, fp);
+  if (!ok) return sendJson(res, 404, { error: { message: "没有这条记忆" } });
+  saveMemory(REVIEW_MEMORY_FILE, mem);
+  return sendJson(res, 200, { ok: true, cleared: fp, count: Object.keys(mem.entries || {}).length });
 }
 
 /** POST /api/code/review/compare3 —— 三方对照（令牌必需；纯函数，不碰模型 / 不落盘） */
@@ -9287,6 +9345,10 @@ async function handle(req, res) {
   if (req.method === "POST" && url === "/api/code/review/cross") return handleCodeCrossStream(req, res);
   if (req.method === "POST" && url === "/api/code/review/cloud") return handleCloudReviewStream(req, res);
   if (req.method === "POST" && url === "/api/code/review/export") return handleCodeReviewExport(req, res);
+  // v1.13.1：审查记忆 / 误报抑制（GET 列表 / POST 标记 / POST 清除，均需本地令牌）
+  if (req.method === "GET" && url === "/api/code/review/memory") return handleReviewMemoryGet(req, res);
+  if (req.method === "POST" && url === "/api/code/review/memory/mark") return handleReviewMemoryMark(req, res);
+  if (req.method === "POST" && url === "/api/code/review/memory/clear") return handleReviewMemoryClear(req, res);
   if (req.method === "POST" && url === "/api/code/review/compare3") return handleCodeReviewCompare3(req, res);
   if (req.method === "GET" && url === "/api/cloud/config") return handleCloudConfigGet(req, res);
   if (req.method === "POST" && url === "/api/cloud/config") return handleCloudConfigPost(req, res);

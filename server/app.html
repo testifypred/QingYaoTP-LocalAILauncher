@@ -1532,6 +1532,8 @@ header::before{display:none!important}
 .cwTrailRow.sel{border-left-color:var(--accent);background:var(--accent-soft);color:var(--text)}
 .cwIssueTrace{margin-left:6px;padding:1px 7px;font-size:10.5px;line-height:1.6;border-radius:5px;border:1px dashed var(--line-2);background:transparent;color:var(--dim)}
 .cwIssueTrace:hover{color:var(--accent);border-color:var(--accent);background:transparent}
+.cwIssueMem{margin-left:6px;padding:1px 7px;font-size:10.5px;line-height:1.6;border-radius:5px;border:1px dashed var(--line-2);background:transparent;color:var(--dim)}
+.cwIssueMem:hover{color:var(--warn);border-color:var(--warn);background:transparent}
 #cwTrackTip{position:absolute;z-index:4;max-width:340px;padding:6px 8px;border-radius:6px;border:1px solid var(--accent);background:var(--panel);color:var(--text);font:11px/1.5 var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;display:none;white-space:pre-wrap}
 
 </style>
@@ -5264,6 +5266,7 @@ let cwReviewT0 = 0;           // 当前审查/纠正的开始时间（秒数计�
 let cwReviewMode = '';        // 'review' | 'fix'
 let cwReviewStage = '';       // 'think'（第一阶段）| 'findings'（第二阶段）
 let cwIssues = [];            // 最近一次审查的问题（Claude/契约字段：line/endLine/severity/title/detail/fix）
+let cwMemorySkipped = 0;      // v1.13.1：本次被「审查记忆」抑制掉的问题数（误报/已修）
 let cwChangedRanges = [];     // 最近一次修正 changes（新代码里的行号区间，1 起始闭区间）
 let cwFixInfo = null;         // 最近一次修正的 added/removed
 let cwLineMarks = [];         // 已加到 CodeMirror 行上的 {h, cls}，用于下一次清掉
@@ -6228,12 +6231,40 @@ function cwRenderIssues(list) {
     trBtn.title = '跳到这条问题对应的审查轨迹，并把思路原文滚到相应位置';
     trBtn.onclick = (e) => { e.stopPropagation(); cwTrailEvidence(it); };
     card.appendChild(trBtn);
+    // v1.13.1 审查记忆：标为误报后，下次同文件同标题同代码不再提示
+    const memBtn = document.createElement('button');
+    memBtn.type = 'button';
+    memBtn.className = 'cwIssueMem';
+    memBtn.textContent = '误报';
+    memBtn.title = '标为误报：下次同类问题（同文件 + 同标题 + 同代码行）不再提示';
+    memBtn.onclick = (e) => { e.stopPropagation(); cwMarkIssueMemory(it); };
+    card.appendChild(memBtn);
     card.onclick = () => cwGotoIssue(it);
     cwIssuesEl.appendChild(card);
   });
   cwRefreshActionButtons();
 }
 
+
+/** v1.13.1：把一条问题标为误报，写进审查记忆并从当前列表移除 */
+async function cwMarkIssueMemory(it) {
+  try {
+    const file = cwCurrent ? cwCurrent.split('/').pop() : '';
+    const rows = [cwLineSnippet(it.line)];
+    if (Number(it.endLine) > Number(it.line)) rows.push(cwLineSnippet(it.endLine));
+    if (!localToken) { try { await refresh(); } catch {} }
+    const j = await cwPostJson('/api/code/review/memory/mark', { file, title: it.title || '', snippet: rows.join('\n'), line: it.line, action: 'ignore' });
+    if (!j || !j.ok) throw new Error((j && j.error && j.error.message) || '写入审查记忆失败');
+    cwIssues = cwIssues.filter((x) => x !== it);
+    cwRenderIssues(cwIssues);
+    if (cwIssues.length) cwApplyIssueHighlights(cwIssues);
+    else { cwClearLineClass(null); cwRenderIssueEmpty(); }
+    cwRefreshActionButtons();
+    showToast('已记为误报：下次同类问题不再提示（可调 /api/code/review/memory 管理）', 'ok', 4200);
+  } catch (e) {
+    showToast('标记误报失败：' + (e && e.message ? e.message : e), 'err', 4800);
+  }
+}
 /** 点问题卡片：跳到对应行并选中行范围（契约 2.4） */
 function cwGotoIssue(it) {
   const cm = cwEnsureEditor();
@@ -6307,6 +6338,7 @@ function cwResetReviewView() {
   cwChangedRanges = [];
   cwFixInfo = null;
   cwLastReviewSummary = ''; // v1.8.0：质询 / 复审的 primary 跟着失效
+  cwMemorySkipped = 0;      // v1.13.1
   cwMultiReset(); // v1.10.0：清掉多文件审查结果（单文件审查 / 重新审查 / 多文件审查开始时都走这里）
   cwRenderIssues([]);
   cwClearLineClass(null);
@@ -7067,6 +7099,8 @@ async function cwRunReviewStream(payload, signal, opts) {
       }
     } else if (ev.type === 'findings') {
       gotFindings = true;
+      // v1.13.1：被审查记忆抑制掉的问题数（误报/已修），在收尾提示里说明
+      cwMemorySkipped = Number(ev.memorySkipped) || 0;
       if (collect) {
         collected = {
           summary: String(ev.summary || ''),
@@ -7128,13 +7162,17 @@ function cwApplyFindings(ev) {
   cwIssues = issues;
   const summary = String((ev && ev.summary) || '').trim();
   cwLastReviewSummary = summary; // v1.8.0：留给质询 / 他人复审当 primary.summary
-  cwSetReviewBody(renderMarkdown(summary || (issues.length ? '审查发现问题。' : '没有发现问题。')));
+  // v1.13.1：被审查记忆抑制的问题（误报/已修）——在摘要下用一行灰字说明，不占问题卡片
+  const memSkipped = Number(ev && ev.memorySkipped) || 0;
+  cwMemorySkipped = memSkipped;
+  const memNote = memSkipped ? '<div class="cwReviewEmpty">已按审查记忆忽略 ' + memSkipped + ' 条（标过误报 / 已修的问题）</div>' : '';
+  cwSetReviewBody(renderMarkdown(summary || (issues.length ? '审查发现问题。' : '没有发现问题。')) + memNote);
   cwRenderIssues(issues);
   if (!issues.length) cwRenderIssueEmpty();
   cwApplyIssueHighlights(issues);
   const chars = cwThinkTextEl.textContent.length;
   cwThinkEnd('审查思路（已完成' + (chars ? ' · ' + chars + ' 字' : '') + '）');
-  cwSetReviewState(issues.length ? '发现 ' + issues.length + ' 个问题 · 点卡片跳转到对应行' : '审查完成 · 0 个问题（没有发现问题）', issues.length ? '' : 'ok');
+  cwSetReviewState((issues.length ? '发现 ' + issues.length + ' 个问题 · 点卡片跳转到对应行' : '审查完成 · 0 个问题（没有发现问题）') + (memSkipped ? ' · 另按记忆忽略 ' + memSkipped + ' 条' : ''), issues.length ? '' : 'ok');
 }
 
 // ---------------------------------------------------------------- v1.10.0 多文件 / 整工作区一起审查

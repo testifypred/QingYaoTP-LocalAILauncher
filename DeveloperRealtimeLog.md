@@ -4306,5 +4306,37 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 
 ### 四、遗留 / 下一步
 
-- v1.14.0：审查记忆 / 误报抑制；v1.15.0：保存即审（diff hunk）；v1.16.0：多文件驱动追踪；v1.17.0：可分享审查报告。
+- v1.13.1：审查记忆 / 误报抑制；v1.13.2：保存即审（diff hunk）；v1.13.3：多文件驱动追踪；v1.13.4：可分享审查报告。
+- **版本编号纪律（用户 2026-11-29 明确）**：1.13 线上的增量一律 **patch 递增**（1.13.1 / 1.13.2…），不为了「看起来像新功能」跳 1.14/1.15；只有跨主题的大改才 bump minor。
+---
+
+## 第九十四节（2026-11-29）v1.13.1：审查记忆 / 误报抑制（1.13 线补丁）
+
+> 审查 2.0 第二增量。**版本编号按用户要求纠正**：本次实现原本标 1.14.0，改为 **1.13.1**——1.13 线上的增量一律 patch 递增，不为了「看起来像新功能」跳 minor。
+
+### 一、做了什么
+
+1. **新模块** `server/review-memory.mjs`（零依赖）：`normalizeText` / `normalizeFile` / `lineSnippet` / `issueFingerprint`（sha256 前 16 hex）/ `loadMemory` / `saveMemory` / `markMemory` / `clearMemory` / `applyReviewMemory`。
+2. **存储**：`<程序目录>\data\review-memory.json`（纯本地），env `LOCALAI_REVIEW_MEMORY` 可覆盖（探针/多套记忆用）。
+3. **后端**：`GET/POST /api/code/review/memory{,/mark,/clear}`（令牌）；单文件 `/api/code/review/stream` 与多文件 `file-findings` 在 findings 后按指纹过滤，事件新增可选 `memorySkipped`。
+4. **前端**：问题卡片新增「误报」（`.cwIssueMem`）→ 写入记忆 + 移除卡片 + toast；`cwApplyFindings` 在 `memorySkipped>0` 时摘要下灰字「已按审查记忆忽略 N 条」+ 状态行「· 另按记忆忽略 N 条」；reset 清计数（记忆保留）。
+
+### 二、验证
+
+- 新探针 `probe-review-memory` **29/29**（连跑 2 次一致；A 纯函数 5 / B 存储 4 / C 过滤 5 / D API 6 / E UI 4 + 前置收尾）。
+- 目标回归 **213/213**（memory 29 + panel-v2 44 + review-stream 45 + export 66 + trail 29）。
+- 全量 **73 条 / 1,617 断言**：72 PASS + 1（`probe-ui-web` 百度反爬，环境红；隔离复跑 ISO2 37/39 仍只剩反爬 2 条）= **有效 73/73**。
+- 改号后版本一致性复验：probe-version **14/14**、probe-tui-tools **52/52**（1.13.1）。
+
+### 三、踩坑
+
+1. **证据与版本号错位**：全量跑在改号前（二进制报 1.14.0）→ 证据目录改名 `probe-full-2026-11-29-v1131`、RESULT 顶部加「版本号说明」，改号后单独复验版本一致性，避免「证据说 1.14、发布是 1.13.1」的糊涂账。
+2. **PowerShell 写 .ps1 别混反引号换行**：会打断工具侧的模板字符串；改用 Node 脚本或 [Environment]::NewLine。
+3. **新增模块漏打包清单（差点出坏包）**：`server/review-memory.mjs` 被 app.mjs import，但 `build-portable.ps1` 的两处清单（$need + Copy-Item）都没它——build/zip 会 exit 0，坏包只在目标机启动时崩。是 release-runbook-analyst 在打包前 grep 清单时**拦下来**的（他没执行 build，避免产出坏包）。修复：两处各加一行 + BOM/Parser 复验；已写进 technique/07 纪律。
+
+### 四、遗留 / 下一步
+
+- v1.13.2：保存即审（watch workspace/code，只审 diff hunk，结果进审查收件箱）。
+- v1.13.3：多文件驱动追踪；v1.13.4：可分享审查报告。
+- 遗留：云端/他人复审暂不应用审查记忆。
 
