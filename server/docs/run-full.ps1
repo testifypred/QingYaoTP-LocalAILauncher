@@ -164,6 +164,8 @@ $probes=@(
 @{n='probe-code-window-ui'; a=@($cdp,$base); t=120},
 # 2026-11-29（v1.11.3）：审查进度追踪框 + 底栏浮条（确定性 DOM，不需要模型）
 @{n='probe-read-tracker'; a=@($base,$cdp); t=120},
+# 2026-11-29（v1.13.0）：审查轨迹 + 回放 + 证据链（确定性 DOM，不需要模型）
+@{n='probe-review-trail'; a=@($base,$cdp); t=150},
   @{n='probe-formula-find'; a=@($cdp); t=150},
   @{n='probe-timestamps'; a=@($base,$cdp); t=180},
   @{n='probe-small-features'; a=@($cdp); t=220},

@@ -1520,6 +1520,18 @@ header::before{display:none!important}
 #cwReadBar.paused{border-style:dashed;opacity:.9}
 #cwReadBar:hover{border-color:var(--accent)}
 .cwReadDone{background:linear-gradient(90deg,var(--accent-soft),transparent 92%)}
+
+/* ---- v1.13.0 审查轨迹 + 证据链 ---- */
+.cwTrail{margin:6px 0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
+.cwTrail[hidden]{display:none}
+.cwTrailHead{display:flex;align-items:center;gap:8px;padding:5px 9px;font-size:11.5px;color:var(--text-2);border-bottom:1px solid var(--line);background:var(--panel-2)}
+.cwTrailPlay{margin-left:auto;padding:1px 7px;font-size:10.5px;line-height:1.6}
+.cwTrailList{max-height:26vh;overflow:auto}
+.cwTrailRow{padding:3px 9px;font:10.5px/1.6 var(--mono);color:var(--text-2);cursor:pointer;border-left:2px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwTrailRow:hover{background:var(--accent-soft);color:var(--text)}
+.cwTrailRow.sel{border-left-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.cwIssueTrace{margin-left:6px;padding:1px 7px;font-size:10.5px;line-height:1.6;border-radius:5px;border:1px dashed var(--line-2);background:transparent;color:var(--dim)}
+.cwIssueTrace:hover{color:var(--accent);border-color:var(--accent);background:transparent}
 #cwTrackTip{position:absolute;z-index:4;max-width:340px;padding:6px 8px;border-radius:6px;border:1px solid var(--accent);background:var(--panel);color:var(--text);font:11px/1.5 var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;display:none;white-space:pre-wrap}
 
 </style>
@@ -2072,6 +2084,7 @@ header::before{display:none!important}
           <div id="cwReviewSummary" class="cwReviewSummary"></div>
           <details id="cwThink" class="cwThink" hidden><summary id="cwThinkSum">审查思路（思考中…）</summary><pre id="cwThinkText"></pre></details>
           <div id="cwIssues" class="cwIssues"></div>
+          <div id="cwTrail" class="cwTrail" hidden></div>
           <div id="cwChallengeBox" hidden>
             <textarea id="cwChallengeText" spellcheck="false" placeholder="例如：第 3 行不是 bug，因为…"></textarea>
             <div class="cwChallengeActions">
@@ -5653,6 +5666,7 @@ function cwThinkAppend(text) {
     pre.appendChild(node);
   }
   node.appendData(String(text));
+  cwTrack.thinkLen += String(text).length; // v1.13.0：轨迹证据链定位思路原文用
   if (cwThinkEl.open) {
     if (followThink) pre.scrollTop = pre.scrollHeight;
     if (followBody && body) body.scrollTop = body.scrollHeight;
@@ -5666,6 +5680,9 @@ function cwThinkAppend(text) {
 const cwTrack = {
   line: 0, endLine: 0, note: '', seg: 0, segTotal: 0, phase: '', box: null, bound: false, codeCache: '', offset: 0,
   reviewed: new Map(),   // 行号 → 该处结论（已读热图 + 悬停提示）
+  trail: [],             // v1.13.0 审查轨迹：[{i,line,endLine,note,t,off}]（前端聚合，不依赖后端新事件）
+  thinkLen: 0,           // #cwThinkText 累计字符数（轨迹证据链用来定位思路原文）
+  trailFrozen: false,    // findings 阶段冻结（不再追加）
   issueLines: new Set(), // 有结论的行（用来数「已发现 N 个可疑点」）
   heat: [],              // 已加上的热图行句柄
   follow: true,          // 是否自动跟随（用户手动滚动后暂停）
@@ -5812,7 +5829,13 @@ function cwTrackReset() {
   cwTrack.issueLines.clear();
   cwTrack.t0 = 0;
   cwTrack.follow = true;
+  cwTrack.trail = [];
+  cwTrack.thinkLen = 0;
+  cwTrack.trailFrozen = false;
   cwTrackClearHeat();
+  cwTrailStop();
+  const tel = $('cwTrail');
+  if (tel) { tel.hidden = true; tel.textContent = ''; }
   cwTrackHide();
 }
 
@@ -5924,8 +5947,10 @@ function cwTrackProgress(ev) {
   if (!ev) return;
   if (ev.phase === 'findings') {
     cwTrack.phase = 'findings';
-    // 阅读结束：把读过的行做成淡色热图保留（悬停可看该处结论）
+    cwTrack.trailFrozen = true;
+    // 阅读结束：把读过的行做成淡色热图保留（悬停可看该处结论），并把轨迹面板铺出来
     cwTrackApplyHeat();
+    cwTrailRender();
     cwTrackPaint();
     return;
   }
@@ -5949,8 +5974,133 @@ function cwTrackProgress(ev) {
     for (let l = lo; l <= hi && cwTrack.reviewed.size < 520; l += 1) cwTrack.reviewed.set(l, cwTrack.note || cwTrack.reviewed.get(l) || '');
     if (cwTrack.note) cwTrack.issueLines.add(line);
   }
+  // v1.13.0 审查轨迹：同 line:endLine 去重（note 变化就更新那条），上限 500
+  if (!cwTrack.trailFrozen) {
+    const key = line + ':' + cwTrack.endLine;
+    const found = cwTrack.trail.find((x) => x.line + ':' + x.endLine === key);
+    if (found) {
+      if (cwTrack.note) found.note = cwTrack.note;
+    } else {
+      cwTrack.trail.push({ i: cwTrack.trail.length + 1, line, endLine: cwTrack.endLine, note: cwTrack.note, t: cwTrack.t0 ? Date.now() - cwTrack.t0 : 0, off: cwTrack.thinkLen });
+      if (cwTrack.trail.length > 500) cwTrack.trail.shift();
+    }
+  }
   cwTrackScrollFollow(line);
   cwTrackPaint();
+}
+
+
+/* ---- v1.13.0 审查轨迹：列表 / 回放 / 证据链（数据在 cwTrack.trail） ---- */
+let cwTrailTimer = null;
+
+function cwTrailRender() {
+  const box = $('cwTrail');
+  if (!box) return;
+  const trail = cwTrack.trail;
+  box.textContent = '';
+  if (!trail.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const total = (trail[trail.length - 1].t / 1000).toFixed(1);
+  const head = document.createElement('div');
+  head.className = 'cwTrailHead';
+  head.appendChild(document.createTextNode('审查轨迹（' + trail.length + ' 段 · ' + total + 's）'));
+  const play = document.createElement('button');
+  play.type = 'button';
+  play.id = 'cwTrailPlay';
+  play.className = 'ghost cwTrailPlay';
+  play.textContent = '▶ 回放';
+  play.title = '按当时的顺序重播追踪框与底栏浮条';
+  play.onclick = (e) => { e.stopPropagation(); if (cwTrailTimer) cwTrailStop(); else cwTrailPlay(); };
+  head.appendChild(play);
+  box.appendChild(head);
+  const list = document.createElement('div');
+  list.className = 'cwTrailList';
+  trail.forEach((en) => {
+    const row = document.createElement('div');
+    row.className = 'cwTrailRow';
+    row.dataset.i = String(en.i);
+    row.dataset.line = String(en.line);
+    const seg = String(en.i).padStart(2, '0');
+    const range = en.line + (en.endLine > en.line ? '–' + en.endLine : '');
+    const secs = (en.t / 1000).toFixed(1);
+    row.textContent = seg + ' · ' + (en.note ? '第 ' + range + ' 行 · ' + String(en.note).slice(0, 80) : '读至第 ' + range + ' 行') + ' · ' + secs + 's';
+    row.title = en.note || '（只是读到这里，没有判断）';
+    row.onclick = () => cwTrailJump(en.i);
+    list.appendChild(row);
+  });
+  box.appendChild(list);
+}
+
+/** 跳到某条轨迹：选中该行 + 滚动思路原文 + 高亮轨迹行（quiet=true 不动追踪框） */
+function cwTrailJump(i, quiet) {
+  const en = cwTrack.trail.find((x) => x.i === i);
+  if (!en || !cwCM) return;
+  const n = cwCM.lineCount();
+  const l = Math.min(Math.max(1, en.line), n);
+  const e2 = Math.min(Math.max(l, en.endLine || l), n);
+  cwCM.setSelection({ line: e2 - 1, ch: cwCM.getLine(e2 - 1).length }, { line: l - 1, ch: 0 });
+  cwCM.scrollIntoView({ line: l - 1, ch: 0 }, 120);
+  const pre = cwThinkTextEl;
+  if (pre && !pre.hidden) {
+    const total = pre.textContent.length || 1;
+    const max = Math.max(0, pre.scrollHeight - pre.clientHeight);
+    pre.scrollTop = Math.min(max, Math.max(0, (en.off / total) * max));
+    if (cwThinkEl && !cwThinkEl.hidden) cwThinkEl.open = true;
+  }
+  const box = $('cwTrail');
+  if (box) box.querySelectorAll('.cwTrailRow').forEach((r) => r.classList.toggle('sel', r.dataset.i === String(i)));
+  if (!quiet) {
+    cwTrack.phase = 'read';
+    cwTrack.line = en.line;
+    cwTrack.endLine = en.endLine || en.line;
+    cwTrack.note = en.note || '';
+    cwTrack.seg = en.i;
+    cwTrackPaint();
+  }
+}
+
+/** 回放：350ms/条重播追踪框与浮条 */
+function cwTrailPlay() {
+  const trail = cwTrack.trail;
+  if (!trail.length) return;
+  cwTrailStop();
+  const play = $('cwTrailPlay');
+  if (play) play.textContent = '■ 停止';
+  let idx = 0;
+  cwTrack.phase = 'read';
+  cwTrailTimer = setInterval(() => {
+    if (idx >= trail.length) { cwTrailStop(); return; }
+    const en = trail[idx++];
+    cwTrack.line = en.line;
+    cwTrack.endLine = en.endLine || en.line;
+    cwTrack.note = en.note || '';
+    cwTrack.seg = en.i;
+    cwTrackPaint();
+    cwTrackScrollFollow(en.line);
+    const box = $('cwTrail');
+    if (box) box.querySelectorAll('.cwTrailRow').forEach((r) => r.classList.toggle('sel', r.dataset.i === String(en.i)));
+  }, 350);
+}
+
+function cwTrailStop() {
+  if (cwTrailTimer) { clearInterval(cwTrailTimer); cwTrailTimer = null; }
+  const play = $('cwTrailPlay');
+  if (play) play.textContent = '▶ 回放';
+}
+
+/** 证据链：从问题卡片跳到对应的轨迹条目（找不到就取最近一条，并说明） */
+function cwTrailEvidence(it) {
+  const line = Number(it && it.line) || 0;
+  const trail = cwTrack.trail;
+  if (!trail.length) { showToast('这次审查没有留下轨迹（旧版审查，或模型没报行号）', 'warn', 4200); return; }
+  let hit = trail.find((x) => line >= Math.min(x.line, x.endLine) && line <= Math.max(x.line, x.endLine));
+  let exact = true;
+  if (!hit) {
+    exact = false;
+    hit = trail.reduce((best, x) => (Math.abs(x.line - line) < Math.abs(best.line - line) ? x : best), trail[0]);
+  }
+  cwTrailJump(hit.i);
+  showToast((exact ? '依据：' : '最近依据：') + '第 ' + hit.line + (hit.endLine > hit.line ? '–' + hit.endLine : '') + ' 行的审查判断' + (exact ? '' : '（这条问题没有精确对应的轨迹）'), exact ? 'ok' : 'warn', 3600);
 }
 
 function cwThinkEnd(label) {
@@ -6070,6 +6220,14 @@ function cwRenderIssues(list) {
     btn.title = '只改这一条问题';
     btn.onclick = (e) => { e.stopPropagation(); cwFixIssues('single', [it]); };
     card.appendChild(btn);
+    // v1.13.0 证据链：跳到这条问题对应的审查轨迹与思路原文
+    const trBtn = document.createElement('button');
+    trBtn.type = 'button';
+    trBtn.className = 'cwIssueTrace';
+    trBtn.textContent = '依据';
+    trBtn.title = '跳到这条问题对应的审查轨迹，并把思路原文滚到相应位置';
+    trBtn.onclick = (e) => { e.stopPropagation(); cwTrailEvidence(it); };
+    card.appendChild(trBtn);
     card.onclick = () => cwGotoIssue(it);
     cwIssuesEl.appendChild(card);
   });
@@ -6950,6 +7108,8 @@ function cwRecordLocalResult(ev) {
     model: (cwReviewMetaEl && cwReviewMetaEl.textContent) || '',
     summary: String(ev.summary || ''),
     issues: cwIssues.slice(),
+    // v1.13.0：这次审查的轨迹跟着快照走（导出 .review.md 用；代码改了指纹变 → 一起失效）
+    trail: cwTrack.trail.slice(0, 200),
     at: Date.now(),
   };
   const lr = cwAddReviewResult({
@@ -7931,6 +8091,7 @@ function cwBuildExportBody(kind) {
     kind,
     meta,
     primary: local ? { summary: local.summary || '', issues: local.issues || [] } : { summary: '', issues: [] },
+    trail: local && Array.isArray(local.trail) ? local.trail.slice(0, 200) : [],
     challenge: { history: cwChalHistory },
     cross: cross ? {
       model: cross.model || '', sameModel: !!cross.sameModel, summary: cross.summary || '', issues: cross.issues || [],

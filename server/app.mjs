@@ -44,7 +44,7 @@ const DEBUG_UI = path.join(HERE, "debug.html");
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 /** 版本号：发版只改这一处；server\package.json 的 version 必须与它一致（probe-version 会查） */
-const APP_VERSION = "1.12.0";
+const APP_VERSION = "1.13.0";
 /** 产品正式名（2026-11-01 起）：QingYaoTP AILauncher；QingYaoTP = QingYaoTestifypred */
 const APP_NAME = "QingYaoTP AILauncher";
 const APP_SUB = "本地 AI";
@@ -5027,6 +5027,31 @@ function buildReviewMarkdown(payload) {
       lines.push("**回答**：" + h.answer);
       lines.push("");
     });
+  }
+  // v1.13.0：审查轨迹（可选字段；旧客户端不传就没有这一段，行为与 v1.12.0 一致）
+  const trail = (Array.isArray(p.trail) ? p.trail : [])
+    .map((x) => ({
+      i: Math.max(0, Number(x && x.i) || 0),
+      line: Math.max(0, Number(x && x.line) || 0),
+      endLine: Math.max(0, Number(x && x.endLine) || 0),
+      note: String((x && x.note) ?? "").slice(0, 300),
+      t: Math.max(0, Number(x && x.t) || 0),
+    }))
+    .filter((x) => x.line > 0)
+    .slice(0, 200);
+  if (trail.length) {
+    lines.push("## 六、审查轨迹");
+    lines.push("");
+    lines.push("| # | 行 | 判断 | 用时 |");
+    lines.push("|---|---|---|---|");
+    for (const en of trail) {
+      const range = en.endLine > en.line ? en.line + "-" + en.endLine : String(en.line);
+      const note = (en.note || "（读至此处，无判断）").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+      lines.push("| " + (en.i || "") + " | " + range + " | " + note + " | " + (en.t ? (en.t / 1000).toFixed(1) + "s" : "—") + " |");
+    }
+    lines.push("");
+    lines.push("> 轨迹是审查时模型报出的「读到 / 判断在哪一行」序列，用于回看过程，不是逐行精确进度。");
+    lines.push("");
   }
   lines.push("## 说明");
   lines.push("");

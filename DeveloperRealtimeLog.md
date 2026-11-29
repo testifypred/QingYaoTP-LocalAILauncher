@@ -4275,3 +4275,34 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 - 现场：8099 空闲；Release 已发（tag 指向 release commit，docs 提交随后）。
 - 已知限制：热图仅 findings 后展示且上限 500 行、估算为线性外推、探针 E3 直接置 follow=false 未覆盖真实滚动路径、多文件审查不驱动追踪。
 
+
+---
+
+## 第九十三节（2026-11-29）v1.13.0：审查轨迹 + 回放 + 证据链（审查 2.0 第一增量）
+
+> 长期功能线「审查 2.0（可审计化）」开工（goal 已登记）：路线图 `server\docs\feature-review-2-2026-11-29\ROADMAP.md`，契约 `CONTRACT-v1.13.0.md`。
+
+### 一、做了什么
+
+1. **审查轨迹**：前端在每次 `progress` 时记 `{i,line,endLine,note,t,off}`（按 line:endLine 去重、上限 500、findings 阶段冻结），在审查栏铺出「审查轨迹（N 段 · x.xs）」列表；findings 时同时上热图。
+2. **一键回放**：`#cwTrailPlay` 按 350ms/条重播追踪框与浮条（不重跑模型），随时停止；`cwTrailStop` 清计时器。
+3. **证据链**：问题卡片新增「依据」按钮（`.cwIssueTrace`）→ 跳到覆盖该行的轨迹段、选中该行、把「审查思路」原文按当时字符偏移近似滚过去；没有精确对应时显示「最近依据」并说明。
+4. **导出**：`buildReviewMarkdown` 支持可选 `trail` → `.review.md` 追加「## 六、审查轨迹」表；不传则与 v1.12.0 完全一致（旧客户端零变化，已双向实测：986B vs 1,362B）。
+5. **探针**：新增 `probe-review-trail`（29 条，确定性）；run-full 71 → **72 条**。
+
+### 二、验证
+
+- 新探针 29/29；目标回归 5 条 **159/159**（trail 29 + panel-v2 44 + export 66 + window-ui 10 + review-scroll 10）。
+- 全量 **72 条 / 1,588 断言**：71 PASS + 1（`probe-title-ui` 改名落服务端时序 flake → 隔离 13/13 ×2）= **有效 72/72**；本轮无环境红。
+- 打包：构建 258.9 MB / 3,453 文件；终版 zip **127,995,475 B / 122.1 MB / 3,955 条目 / SHA256 `76E2942C…5029C`**（首轮 127,995,461 / `7A88FCE3…` 作废，因 README:191 旧口径修正重打）；包内 README 与仓库同哈希（17,662B）。
+- 冒烟：7 项 244/244（工作区外，待回填/已回填见 packaging RESULT）。
+
+### 三、踩坑
+
+1. **旧实例占端口**：改完 app.mjs 后「重启」实际新进程 EADDRINUSE 退出，健康检查来自旧进程 → 导出轨迹段一直不生效。教训：重启后必须核对 `/api/version` 的 `dir`/`pid` 与 `Get-NetTCPConnection` owner 一致，再开始验证。
+2. **PowerShell 发 JSON 会用本地代码页**：`ConvertTo-Json | Invoke-RestMethod -Body` 把中文变 `????`；用 UTF-8 文件 + `-InFile` 才保真（与 Node 侧 `--use-system-ca` 的 TLS 坑同属「工具链隐形差异」）。
+
+### 四、遗留 / 下一步
+
+- v1.14.0：审查记忆 / 误报抑制；v1.15.0：保存即审（diff hunk）；v1.16.0：多文件驱动追踪；v1.17.0：可分享审查报告。
+
