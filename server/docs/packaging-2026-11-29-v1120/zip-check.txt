@@ -1,0 +1,55 @@
+zip = D:\LocalModels\dist\QingYaoTP-AILauncher-v1.12.0.zip
+bytes      = 127992723
+sha256     = 433BCF4BE98949053B1BD9186AF42020145F60E95D02453CECE635AF879ECA34
+entries    = 3955
+files      = 3453
+dirs       = 502
+noPrefix   = 0
+backslash  = 0
+qytpPrefix = 0
+appLlama   = 0
+cloudData  = 0
+dataFiles  = 0
+logFiles   = 0
+modelFiles = 4   (app/vendor/models/*.png 品牌图标，非运行数据)
+pidLogApp  = 0
+rootDirs   = app/ data/ logs/ models/ plugins/ runtime/
+rootFiles  = 9
+package    = app.mjs APP_VERSION=1.12.0 / package.json=1.12.0 / localai-tui VER=2.0.0
+config     = modelDir= autoLoad= vkDevices= visionModel= visionMmproj= ; hasDLocalModels=False
+fonts      = app/vendor/fonts/noto-serif-sc/{noto-serif-sc-subset.woff2 5680B, OFL.txt 5701B}
+licenses   = app/LICENSE, app/NOTICE, app/THIRD_PARTY_NOTICES.md  (3/3)
+hashes     = 11/11 SAME (8 source + README + woff2 + OFL)
+exe        = QingYaoTP AILauncher.exe 64000B / DebugTool.exe 42496B
+compare    = v1.11.2: 127986879B / 3955 entries / SHA 646E6B58... ; v1.12.0: +5844B, entries 0, files 0
+RESULT: ALL PASS
+
+---
+
+## 终版（第二轮，2026-11-29）
+bytes      = 127992763
+sha256     = 1D519C05A8F308D71CB82EAEE73354DBC47F4780BE59784A65C08CBDE407F60E
+entries    = 3955
+files      = 3453
+dirs       = 502
+noPrefix   = 0
+backslash  = 0
+qytpPrefix = 0
+appLlama   = 0
+cloudData  = 0
+dataFiles  = 0
+logFiles   = 0
+modelFiles = 4   (app/vendor/models/*.png 品牌图标，非运行数据)
+pidLogApp  = 0
+rootDirs   = app/ data/ logs/ models/ plugins/ runtime/
+rootFiles  = 9
+README     = repo 17649B/6843F7A2..27C4 == zip app/README 17649B/6843F7A2..27C4 == dist app/README（同哈希）
+package    = app.mjs APP_VERSION=1.12.0 / package.json=1.12.0 / localai-tui VER=2.0.0
+config     = modelDir= autoLoad= vkDevices= visionModel= visionMmproj= ; hasDLocalModels=False
+fonts      = woff2 5680B / OFL.txt 5701B
+licenses   = app/LICENSE, app/NOTICE, app/THIRD_PARTY_NOTICES.md  (3/3)
+hashes     = 11/11 SAME
+exe        = QingYaoTP AILauncher.exe 64000B / DebugTool.exe 42496B
+compare    = first 127992723/433BCF4B... (作废) -> final +40B; v1.11.2 127986879 -> +5884B
+RESULT: ALL PASS
+

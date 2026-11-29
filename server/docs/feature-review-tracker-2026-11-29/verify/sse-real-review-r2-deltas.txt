@@ -1,0 +1,20 @@
+- 第 1 行：函数注释声称包含“明显 bug"，但代码逻辑中未体现具体 bug 类型，仅作为测试用例存在。
+- 第 2 行：`applyDiscount` 函数定义，参数 `items` 和 `rate` 未做类型校验。
+- 第 3 行：`total` 初始化正确，但后续累加逻辑存在边界错误。
+- 第 4 行：循环条件 `i <= items.length` 导致越界访问，当 `i` 等于 `items.length` 时 `items[i]` 为 `undefined`。
+- 第 5 行：`items[i].price` 在 `i` 越界时为 `undefined.price`，即 `undefined`，导致 `total` 增加 `NaN`。
+- 第 6 行：`total` 累加后可能变为 `NaN`，影响后续计算。
+- 第 7 行：`rate` 判断逻辑 `rate > 1` 将百分比转换为小数，逻辑正确。
+- 第 8 行：`discounted` 计算公式 `total - total * rate` 等价于 `total * (1 - rate)`，逻辑正确。
+- 第 9 行：`toFixed(2)` 返回字符串，若 `total` 为 `NaN` 则返回 `"NaN"`。
+- 第 10 行：`summarize` 函数定义，遍历 `orders` 并调用 `applyDiscount`。
+- 第 11 行：`sum` 累加 `applyDiscount` 返回值，若返回 `"NaN"` 则 `sum` 变为 `NaN`。
+- 第 12 行：`summarize` 返回对象，包含 `count` 和 `sum`，若 `sum` 为 `NaN` 则结果异常。
+- 第 13 行：`data` 数组定义，包含两个订单对象。
+- 第 14 行：第一个订单 `rate` 为 0.1，第二个订单 `rate` 为 120，后者会触发 `rate > 1` 转换。
+- 第 15 行：`console.log(summarize(data))` 执行测试，预期输出应包含异常值。
+- 第 16 行：注释说明测试用例，但实际代码中未体现预期的错误行为。
+- 第 17 行：`// 尾部备注：测试 24 行` 注释，行号与实际代码行数不符。
+- 第 18 行：代码结束，无额外逻辑。
+
+- 读至第 18 行

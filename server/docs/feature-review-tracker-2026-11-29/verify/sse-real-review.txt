@@ -1,0 +1,1828 @@
+data: {"type":"meta","model":"qwen3-5-4B-Q4_K_M.gguf","modelFile":"qwen3-5-4B-Q4_K_M.gguf","contextSize":8192,"switchedModel":false,"startedAt":1795917301608}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"函数"}
+
+data: {"type":"delta","text":"注释"}
+
+data: {"type":"delta","text":"声称"}
+
+data: {"type":"delta","text":"包含"}
+
+data: {"type":"delta","text":"\""}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"–"}
+
+data: {"type":"delta","text":"3"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"个"}
+
+data: {"type":"delta","text":"明显"}
+
+data: {"type":"delta","text":" bug"}
+
+data: {"type":"delta","text":"\""}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"但"}
+
+data: {"type":"delta","text":"实际"}
+
+data: {"type":"delta","text":"代码"}
+
+data: {"type":"delta","text":"中"}
+
+data: {"type":"delta","text":"仅"}
+
+data: {"type":"delta","text":"发现"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"个"}
+
+data: {"type":"delta","text":"逻辑"}
+
+data: {"type":"delta","text":"错误"}
+
+data: {"type":"delta","text":"（"}
+
+data: {"type":"delta","text":"循环"}
+
+data: {"type":"delta","text":"边界"}
+
+data: {"type":"delta","text":"），"}
+
+data: {"type":"delta","text":"其余"}
+
+data: {"type":"delta","text":"为"}
+
+data: {"type":"delta","text":"冗余"}
+
+data: {"type":"delta","text":"或"}
+
+data: {"type":"delta","text":"风格"}
+
+data: {"type":"delta","text":"问题"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"存在"}
+
+data: {"type":"delta","text":"误导性"}
+
+data: {"type":"delta","text":"描述"}
+
+data: {"type":"delta","text":"风险"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"参数"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"items"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"未"}
+
+data: {"type":"delta","text":"做"}
+
+data: {"type":"delta","text":"空"}
+
+data: {"type":"delta","text":"值"}
+
+data: {"type":"delta","text":"或"}
+
+data: {"type":"delta","text":"类型"}
+
+data: {"type":"delta","text":"校验"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"若"}
+
+data: {"type":"delta","text":"传入"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"null"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"或"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"undefined"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"将"}
+
+data: {"type":"delta","text":"直接"}
+
+data: {"type":"delta","text":"导致"}
+
+data: {"type":"delta","text":"运行时"}
+
+data: {"type":"delta","text":"错误"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"3"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"变量"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"total"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"未"}
+
+data: {"type":"delta","text":"初始化"}
+
+data: {"type":"delta","text":"前"}
+
+data: {"type":"delta","text":"使用"}
+
+data: {"type":"delta","text":"（"}
+
+data: {"type":"delta","text":"虽"}
+
+data: {"type":"delta","text":"赋值"}
+
+data: {"type":"delta","text":"了"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"但"}
+
+data: {"type":"delta","text":"逻辑"}
+
+data: {"type":"delta","text":"上"}
+
+data: {"type":"delta","text":"依赖"}
+
+data: {"type":"delta","text":"后续"}
+
+data: {"type":"delta","text":"循环"}
+
+data: {"type":"delta","text":"），"}
+
+data: {"type":"delta","text":"若"}
+
+data: {"type":"delta","text":"循环"}
+
+data: {"type":"delta","text":"不"}
+
+data: {"type":"delta","text":"执行"}
+
+data: {"type":"delta","text":"则"}
+
+data: {"type":"delta","text":"结果为"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"符合"}
+
+data: {"type":"delta","text":"预期"}
+
+data: {"type":"delta","text":"但"}
+
+data: {"type":"delta","text":"缺乏"}
+
+data: {"type":"delta","text":"防御"}
+
+data: {"type":"delta","text":"性"}
+
+data: {"type":"delta","text":"编程"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"4"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"循环"}
+
+data: {"type":"delta","text":"条件"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"i"}
+
+data: {"type":"delta","text":" <="}
+
+data: {"type":"delta","text":" items"}
+
+data: {"type":"delta","text":".length"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"错误"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"应"}
+
+data: {"type":"delta","text":"使用"}
+
+data: {"type":"delta","text":" `<`"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"导致"}
+
+data: {"type":"delta","text":"访问"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"items"}
+
+data: {"type":"delta","text":"["}
+
+data: {"type":"delta","text":"items"}
+
+data: {"type":"delta","text":".length"}
+
+data: {"type":"delta","text":"]"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"引发"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"TypeError"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"5"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"在"}
+
+data: {"type":"delta","text":"循环"}
+
+data: {"type":"delta","text":"中"}
+
+data: {"type":"delta","text":"直接"}
+
+data: {"type":"delta","text":"访问"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"items"}
+
+data: {"type":"delta","text":"[i"}
+
+data: {"type":"delta","text":"]."}
+
+data: {"type":"delta","text":"price"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"若"}
+
+data: {"type":"delta","text":"因"}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"4"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"越"}
+
+data: {"type":"delta","text":"界"}
+
+data: {"type":"delta","text":"则"}
+
+data: {"type":"delta","text":"崩溃"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"且"}
+
+data: {"type":"delta","text":"未"}
+
+data: {"type":"delta","text":"处理"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"items"}
+
+data: {"type":"delta","text":"[i"}
+
+data: {"type":"delta","text":"]"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"可能"}
+
+data: {"type":"delta","text":"为"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"null"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"的情况"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"6"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"rate"}
+
+data: {"type":"delta","text":" >"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"判断"}
+
+data: {"type":"delta","text":"逻辑"}
+
+data: {"type":"delta","text":"正确"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"但"}
+
+data: {"type":"delta","text":"将"}
+
+data: {"type":"delta","text":"百分比"}
+
+data: {"type":"delta","text":"转换为"}
+
+data: {"type":"delta","text":"小数"}
+
+data: {"type":"delta","text":"后"}
+
+data: {"type":"delta","text":"计算"}
+
+data: {"type":"delta","text":"折扣"}
+
+data: {"type":"delta","text":"的"}
+
+data: {"type":"delta","text":"公式"}
+
+data: {"type":"delta","text":"存在"}
+
+data: {"type":"delta","text":"歧"}
+
+data: {"type":"delta","text":"义"}
+
+data: {"type":"delta","text":"（"}
+
+data: {"type":"delta","text":"通常"}
+
+data: {"type":"delta","text":"应为"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"total"}
+
+data: {"type":"delta","text":" *"}
+
+data: {"type":"delta","text":" ("}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":" -"}
+
+data: {"type":"delta","text":" rate"}
+
+data: {"type":"delta","text":")`"}
+
+data: {"type":"delta","text":"）。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"7"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"discount"}
+
+data: {"type":"delta","text":"ed"}
+
+data: {"type":"delta","text":".toFixed"}
+
+data: {"type":"delta","text":"("}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":")`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"返回"}
+
+data: {"type":"delta","text":"字符串"}
+
+data: {"type":"delta","text":"而非"}
+
+data: {"type":"delta","text":"数字"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"若"}
+
+data: {"type":"delta","text":"后续"}
+
+data: {"type":"delta","text":"用于"}
+
+data: {"type":"delta","text":"数学"}
+
+data: {"type":"delta","text":"运算"}
+
+data: {"type":"delta","text":"将"}
+
+data: {"type":"delta","text":"导致"}
+
+data: {"type":"delta","text":"精度"}
+
+data: {"type":"delta","text":"丢失"}
+
+data: {"type":"delta","text":"或"}
+
+data: {"type":"delta","text":"类型"}
+
+data: {"type":"delta","text":"错误"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"8"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"sum"}
+
+data: {"type":"delta","text":"mar"}
+
+data: {"type":"delta","text":"ize"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"函数"}
+
+data: {"type":"delta","text":"中"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"sum"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"变量"}
+
+data: {"type":"delta","text":"未"}
+
+data: {"type":"delta","text":"初始化"}
+
+data: {"type":"delta","text":"（"}
+
+data: {"type":"delta","text":"虽"}
+
+data: {"type":"delta","text":"赋值"}
+
+data: {"type":"delta","text":"了"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"但"}
+
+data: {"type":"delta","text":"逻辑"}
+
+data: {"type":"delta","text":"上"}
+
+data: {"type":"delta","text":"依赖"}
+
+data: {"type":"delta","text":"后续"}
+
+data: {"type":"delta","text":"循环"}
+
+data: {"type":"delta","text":"），"}
+
+data: {"type":"delta","text":"若"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"orders"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"为空"}
+
+data: {"type":"delta","text":"则"}
+
+data: {"type":"delta","text":"返回"}
+
+data: {"type":"delta","text":" `{"}
+
+data: {"type":"delta","text":" count"}
+
+data: {"type":"delta","text":":"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":","}
+
+data: {"type":"delta","text":" sum"}
+
+data: {"type":"delta","text":":"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":" }"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"符合"}
+
+data: {"type":"delta","text":"预期"}
+
+data: {"type":"delta","text":"但"}
+
+data: {"type":"delta","text":"缺乏"}
+
+data: {"type":"delta","text":"显"}
+
+data: {"type":"delta","text":"式"}
+
+data: {"type":"delta","text":"初始化"}
+
+data: {"type":"delta","text":"声明"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"9"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"使用"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"for"}
+
+data: {"type":"delta","text":"..."}
+
+data: {"type":"delta","text":"of"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"遍历"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"orders"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"若"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"orders"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"非"}
+
+data: {"type":"delta","text":"数组"}
+
+data: {"type":"delta","text":"将"}
+
+data: {"type":"delta","text":"抛出"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"TypeError"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"未"}
+
+data: {"type":"delta","text":"做"}
+
+data: {"type":"delta","text":"类型"}
+
+data: {"type":"delta","text":"检查"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"apply"}
+
+data: {"type":"delta","text":"Discount"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"被"}
+
+data: {"type":"delta","text":"调用"}
+
+data: {"type":"delta","text":"时"}
+
+data: {"type":"delta","text":"若"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"o"}
+
+data: {"type":"delta","text":".items"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"或"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"o"}
+
+data: {"type":"delta","text":".rate"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"缺失"}
+
+data: {"type":"delta","text":"将"}
+
+data: {"type":"delta","text":"导致"}
+
+data: {"type":"delta","text":"运行时"}
+
+data: {"type":"delta","text":"错误"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"未"}
+
+data: {"type":"delta","text":"做"}
+
+data: {"type":"delta","text":"参数"}
+
+data: {"type":"delta","text":"验证"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"sum"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"累"}
+
+data: {"type":"delta","text":"加"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"apply"}
+
+data: {"type":"delta","text":"Discount"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"返回"}
+
+data: {"type":"delta","text":"的"}
+
+data: {"type":"delta","text":"字符串"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"导致"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"sum"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"变为"}
+
+data: {"type":"delta","text":"字符串"}
+
+data: {"type":"delta","text":"而非"}
+
+data: {"type":"delta","text":"数字"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"后续"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"sum"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"将"}
+
+data: {"type":"delta","text":"失去"}
+
+data: {"type":"delta","text":"数值"}
+
+data: {"type":"delta","text":"意义"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"return"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"语句"}
+
+data: {"type":"delta","text":"返回"}
+
+data: {"type":"delta","text":" `{"}
+
+data: {"type":"delta","text":" count"}
+
+data: {"type":"delta","text":":"}
+
+data: {"type":"delta","text":" orders"}
+
+data: {"type":"delta","text":".length"}
+
+data: {"type":"delta","text":","}
+
+data: {"type":"delta","text":" sum"}
+
+data: {"type":"delta","text":" }"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"其中"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"sum"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"为"}
+
+data: {"type":"delta","text":"字符串"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"与"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"count"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"类型"}
+
+data: {"type":"delta","text":"不一致"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"破坏"}
+
+data: {"type":"delta","text":"数据结构"}
+
+data: {"type":"delta","text":"一致性"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"3"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"data"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"数组"}
+
+data: {"type":"delta","text":"定义"}
+
+data: {"type":"delta","text":"中"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"rate"}
+
+data: {"type":"delta","text":":"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":"."}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"表示"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":"%"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"折扣"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"逻辑"}
+
+data: {"type":"delta","text":"正确"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"但"}
+
+data: {"type":"delta","text":"注释"}
+
+data: {"type":"delta","text":"暗示"}
+
+data: {"type":"delta","text":"存在"}
+
+data: {"type":"delta","text":"多个"}
+
+data: {"type":"delta","text":" bug"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"与实际"}
+
+data: {"type":"delta","text":"不符"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"4"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"data"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"中"}
+
+data: {"type":"delta","text":"第二个"}
+
+data: {"type":"delta","text":"对象"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"rate"}
+
+data: {"type":"delta","text":":"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"表示"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":"%"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"折扣"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"按"}
+
+data: {"type":"delta","text":"当前"}
+
+data: {"type":"delta","text":"逻辑"}
+
+data: {"type":"delta","text":"会"}
+
+data: {"type":"delta","text":"触发"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"rate"}
+
+data: {"type":"delta","text":" >"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"分支"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"将"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"rate"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"设为"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"."}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"计算"}
+
+data: {"type":"delta","text":"结果为"}
+
+data: {"type":"delta","text":"负"}
+
+data: {"type":"delta","text":"数"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"可能"}
+
+data: {"type":"delta","text":"不符合"}
+
+data: {"type":"delta","text":"业务"}
+
+data: {"type":"delta","text":"预期"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"5"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"console"}
+
+data: {"type":"delta","text":".log"}
+
+data: {"type":"delta","text":"(sum"}
+
+data: {"type":"delta","text":"mar"}
+
+data: {"type":"delta","text":"ize"}
+
+data: {"type":"delta","text":"(data"}
+
+data: {"type":"delta","text":"))"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"输出"}
+
+data: {"type":"delta","text":"结果"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"若"}
+
+data: {"type":"delta","text":" `"}
+
+data: {"type":"delta","text":"sum"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"为"}
+
+data: {"type":"delta","text":"字符串"}
+
+data: {"type":"delta","text":"将"}
+
+data: {"type":"delta","text":"显示"}
+
+data: {"type":"delta","text":"为"}
+
+data: {"type":"delta","text":" `\""}
+
+data: {"type":"delta","text":"NaN"}
+
+data: {"type":"delta","text":"\"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"或"}
+
+data: {"type":"delta","text":"类似"}
+
+data: {"type":"delta","text":"错误"}
+
+data: {"type":"delta","text":"值"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"误导"}
+
+data: {"type":"delta","text":"用户"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"6"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"注释"}
+
+data: {"type":"delta","text":"声称"}
+
+data: {"type":"delta","text":"\""}
+
+data: {"type":"delta","text":"测试"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"4"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"\""}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"但"}
+
+data: {"type":"delta","text":"实际"}
+
+data: {"type":"delta","text":"代码"}
+
+data: {"type":"delta","text":"仅"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"6"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"（"}
+
+data: {"type":"delta","text":"含"}
+
+data: {"type":"delta","text":"注释"}
+
+data: {"type":"delta","text":"），"}
+
+data: {"type":"delta","text":"存在"}
+
+data: {"type":"delta","text":"严重"}
+
+data: {"type":"delta","text":"的事实"}
+
+data: {"type":"delta","text":"错误"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"7"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"文件"}
+
+data: {"type":"delta","text":"末尾"}
+
+data: {"type":"delta","text":"无"}
+
+data: {"type":"delta","text":"空"}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"符合"}
+
+data: {"type":"delta","text":"规范"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"但"}
+
+data: {"type":"delta","text":"整体"}
+
+data: {"type":"delta","text":"代码"}
+
+data: {"type":"delta","text":"结构"}
+
+data: {"type":"delta","text":"松散"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"缺乏"}
+
+data: {"type":"delta","text":"模块化"}
+
+data: {"type":"delta","text":"设计"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"8"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":"//"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"尾部"}
+
+data: {"type":"delta","text":"备注"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"测试"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"4"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"`"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"注释"}
+
+data: {"type":"delta","text":"与实际"}
+
+data: {"type":"delta","text":"行数"}
+
+data: {"type":"delta","text":"不符"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"降低"}
+
+data: {"type":"delta","text":"代码"}
+
+data: {"type":"delta","text":"可信"}
+
+data: {"type":"delta","text":"度"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"9"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"无"}
+
+data: {"type":"delta","text":"代码"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"跳过"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"无"}
+
+data: {"type":"delta","text":"代码"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"跳过"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"无"}
+
+data: {"type":"delta","text":"代码"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"跳过"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"无"}
+
+data: {"type":"delta","text":"代码"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"跳过"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"3"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"："}
+
+data: {"type":"delta","text":"无"}
+
+data: {"type":"delta","text":"代码"}
+
+data: {"type":"delta","text":"，"}
+
+data: {"type":"delta","text":"跳过"}
+
+data: {"type":"delta","text":"。"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"读"}
+
+data: {"type":"delta","text":"至"}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"1"}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"delta","text":"\n"}
+
+data: {"type":"delta","text":"-"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"读"}
+
+data: {"type":"delta","text":"至"}
+
+data: {"type":"delta","text":"第"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"2"}
+
+data: {"type":"delta","text":"0"}
+
+data: {"type":"delta","text":" "}
+
+data: {"type":"delta","text":"行"}
+
+data: {"type":"phase","phase":"findings"}
+
+data: {"type":"progress","phase":"findings","line":0,"endLine":0,"note":"","lineCount":23}
+
+data: {"type":"progress","phase":"findings","line":0,"endLine":0,"note":"","lineCount":23}
+
+data: {"type":"progress","phase":"findings","line":0,"endLine":0,"note":"","lineCount":23}
+
+data: {"type":"findings","summary":"代码存在循环边界错误、类型混用及逻辑歧义，且注释与实际行数严重不符。","issues":[{"line":4,"endLine":4,"severity":"error","title":"循环边界错误","detail":"条件 i <= items.length 导致越界访问 items[items.length]，引发 TypeError。","fix":"将条件改为 i < items.length"},{"line":11,"endLine":11,"severity":"error","title":"类型混用","detail":"sum 累加了字符串（toFixed 结果），导致 sum 变为字符串，失去数值意义。","fix":"将 applyDiscount 的返回值改为数字，或累加时统一转为 Number"},{"line":12,"endLine":12,"severity":"error","title":"返回对象类型不一致","detail":"返回对象中 sum 为字符串，count 为数字，破坏数据结构一致性。","fix":"确保 sum 为数字类型后返回，或统一返回字符串格式。"},{"line":14,"endLine":14,"severity":"warn","title":"折扣逻辑歧义","detail":"rate=120 时转换为 1.2，计算结果 total*(1-1.2) 为负数，可能不符合业务预期。","fix":"确认业务逻辑：若需负折扣应调整公式或限制 rate 范围。"},{"line":16,"endLine":16,"severity":"info","title":"注释行数错误","detail":"注释声称代码 24 行，实际仅 16 行，降低文档可信度。","fix":"修正注释中的行数描述。"}],"parsed":true,"lineCount":23}
+
+data: {"type":"done","seconds":125.4,"model":"qwen3-5-4B-Q4_K_M.gguf"}
+

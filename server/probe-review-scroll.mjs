@@ -52,6 +52,7 @@ function pageSetup() {
   const panel = document.querySelector("#cwReviewPanel");
   if (!panel) return { error: "no #cwReviewPanel" };
   panel.style.cssText = "display:flex;flex-direction:column;height:420px;width:360px";
+  panel.hidden = false; // 顺序无关：其它流程收尾会合法地关面板，[hidden] 会压过 inline display
   const think = document.querySelector("#cwThink");
   think.hidden = false;
   think.open = true;

@@ -71,7 +71,10 @@ if (wantBrand) {
   ok("模型按钮显示（已加载/已选中）模型的品牌图标", !!mark && mark.hasBrand === true && mark.imgShown === true && mark.src === "/vendor/models/" + wantBrand + ".png",
     (mark ? mark.src : "missing") + " · loaded=" + (loadedFile || "—") + " · selected=" + (selectedFile || "—"));
   ok("品牌图标有实际尺寸", !!mark && mark.iw >= 16 && mark.ih >= 16, mark ? mark.iw + "x" + mark.ih : "");
-  ok("品牌图标不套黑底（回退标记此时隐藏）", !!mark && mark.hasBrand === true && /rgba?\(0, 0, 0, 0\)|transparent/.test(mark.bg), mark?.bg || "");
+  // 主题按时段切换：暗色下 .int 背景是 transparent，亮色下是设计值 #f7f7f4（非黑底）。
+// 断言本意是「不要黑底压住品牌图标」，所以按亮度判，别写死 transparent（否则白天必红）。
+const bgLum = (() => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(String(mark?.bg || "")); if (!m) return -1; return Number(m[1]) + Number(m[2]) + Number(m[3]); })();
+ok("品牌图标不套黑底（回退标记此时隐藏）", !!mark && mark.hasBrand === true && (/transparent|rgba?\(0, 0, 0, 0\)/.test(String(mark.bg || "")) || bgLum > 360), String(mark?.bg || "") + " lum=" + bgLum);
 } else {
   ok("没加载模型/认不出品牌时回退 ∫ 标记（不显示品牌图）", !!mark && mark.hasBrand === false && mark.imgShown === false, mark ? JSON.stringify(mark.src) : "missing");
 }

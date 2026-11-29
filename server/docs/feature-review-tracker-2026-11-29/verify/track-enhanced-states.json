@@ -1,0 +1,47 @@
+{
+ "metrics": {
+  "bar": true,
+  "title": "AI 正在读：第 7 行",
+  "est": "已读 7/22 行 · 约剩 45s",
+  "count": "· 已发现 3 个可疑点",
+  "paused": false,
+  "box": true,
+  "heat": 0,
+  "tip": false,
+  "tipText": ""
+ },
+ "heat": {
+  "bar": true,
+  "title": "AI 正在整理审查结论…",
+  "est": "",
+  "count": "· 已发现 4 个可疑点",
+  "paused": false,
+  "box": false,
+  "heat": 10,
+  "tip": false,
+  "tipText": ""
+ },
+ "heatTip": {
+  "bar": true,
+  "title": "AI 正在整理审查结论…",
+  "est": "",
+  "count": "· 已发现 4 个可疑点",
+  "paused": false,
+  "box": false,
+  "heat": 10,
+  "tip": true,
+  "tipText": "第 4 行：i <= items.length 导致越界访问 items[items.length]"
+ },
+ "paused": {
+  "bar": true,
+  "title": "AI 正在读：第 4 行（已暂停跟随 · 点此恢复）",
+  "est": "已读 4/22 行 · 约剩 54s",
+  "count": "· 已发现 1 个可疑点",
+  "paused": true,
+  "box": true,
+  "heat": 0,
+  "tip": false,
+  "tipText": "第 4 行：i <= items.length 导致越界访问 items[items.length]"
+ },
+ "errors": []
+}

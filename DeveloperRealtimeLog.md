@@ -4188,3 +4188,86 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
   - 视觉包 `QingYaoTP-AILauncher-v1.6.0-vision-pack.zip` 38,408,198 B → `sha256:d7924534…a11d3`（一致）
   - 上传用 `server\docs\packaging-2026-11-27-v1112\create-release-v1.11.2.mjs`（幂等：已存在同名资产先删再传）。
 - **凭据卫生**：本轮为发布临时使用了用户提供的 fine-grained PAT（出现在会话记录里）→ **建议发布后立即吊销/轮换**；以后优先“本地终端交互输入 + 只在该进程 env 生效”。
+
+---
+
+## 第九十一节（2026-11-29）v1.11.3 审查进度追踪（AI 正在读）
+
+> 承接第九十节（v1.11.2 发布）。用户要求「审查时方框随 AI 阅读进度下移、底栏显示正在读第几行 + 代码 + 问题」；本节记录实现、两个真 bug 与验证。**版本未 bump（仍 1.11.2）、未打包、未提交。**
+
+### 一、实现
+
+- 后端 app.mjs：新增 SSE progress{phase,line,endLine,note,lineCount}；阶段1 在 onResponseChunk 按行缓冲（3884-3917），正则识别「- 读至第 N 行」（3897）与「- 第 N 行：说明 / 第 N–M 行：说明」（3902），按 line:endLine 去重后推送（3886-3893）；阶段2 先立即发一条 findings 心跳、此后每 20s 一条（3945-3948，finally 清 timer 3978）。提示词加「每约 10 行输出 - 读至第 N 行」：CODE_REVIEW_THINK_SYSTEM（3513）+ codeJobPrompt（3614）。
+- 前端 app.html：底栏浮条 #cwReadBar（DOM 2086-2091，CSS 1500-1510；三行 = 标题+段号 / 该行代码 / 问题或「暂无问题（正在通读）」）；编辑器追踪框 #cwTrackBox（CSS 1511-1512，JS 5666-5727；absolute overlay，top/height .16s transition，按 charCoords 覆盖区间，只画可视区）；progress 入口 cwTrackProgress（5775-5789）、挂点 cwRunReviewStream progress 分支（6728-6730）、cwResetReviewView（5996）、review/fix finally（6712/7458）。**不改 #cwReviewState / #cwReviewBody / .cwLine\***。
+- 探针：新增 server/probe-read-tracker.mjs（25 条，确定性 CDP UI，不需要模型）；run-full.ps1 加第 71 条（:166，t=120，BOM 保持）；probe-review-scroll.mjs:55 补 panel.hidden=false（顺序无关）。
+
+### 二、踩坑（两个真 bug + 一个探针竞态）
+
+1. **正则转义被工具字符串吃掉（阻断真实追踪）**：t19 真 4B 审查 read progress=0。根因不是模型不听话——写 app.mjs 时两处正则（读至 / 问题行）的反斜杠 s、d 被工具层当转义吃掉，实际落成 /^-s*读至第s*(d+)s*行/ 之类，永远不命中（app.mjs:3897/3902）。用 node 从 app.mjs 提取正则对真实 delta 行实测 hitsRead=0、hitsIssue=0（check-parser2.out.txt）；还原 \s / \d 后模拟命中「读至」2 条 + 问题行 23 条。**教训：写进源码的正则必须回读验证（grep 源码里的 \s/\d），别只看工具回显。**
+2. **probe-review-scroll 顺序红**：前序流程合法关闭面板后 #codeModal 带 hidden，[hidden] 压过 inline display，probe-review-scroll 量到 0×0；在 pageSetup 补 panel.hidden=false（:55）→ 顺序串跑第 4 步 10/10。
+3. **probe-read-tracker 1 次 flaky（24/25）**：面板异步打开（cwLoadLangs→cwLoadList→自动打开上次文件）晚于 setValue，编辑器被旧文件覆盖成 2 行 → 区间 boxH=20。探针改成先等 #cwList 就绪、再 setValue 并循环校验 lineCount（最多 10 次），r5 三连跑全绿。
+
+### 三、验证
+
+- 真 4B（23 行，ctx=16384）：SSE progress 20 = read 18 + findings 心跳 2；行覆盖 1–18 按序、note 18/18 非空、meta→findings 77.7s（总 78.4s），首个 read 在第 36 个事件；证据 verify/sse-real-review-r2-stats.json。
+- probe-read-tracker：Lead 3 连跑 25/25 ×3（r5-read-tracker-run1..3）；独立验证 r3 fresh 为 24/25、25/25、25/25（24 的那次即上面 flaky，探针已修）。
+- 敏感回归：probe-review-scroll 10/10（顺序串跑再 10/10）、code-window-ui 10/10、code-panel-v2 44/44、code-review-stream 45/45（跳 3）= 109/109。
+- 截图 4 张（1408×770）：第 3 行 top=228 / 第 7 行 top=308 / 区间 3–5 boxH=60 / 整理阶段 box=false。
+- **全量回归未跑**（71 条；断言预期 1,523+25=1,548，待整跑）。
+
+### 四、遗留 / 下一步
+
+1. 全量 71 条整跑确认 1,548 断言；
+2. **已知限制**：多文件审查不驱动追踪；客户端分段审查（>150 行 / >8KB）行号是段内相对值、未加 from 偏移（建议 chunk 循环映射或给 cwRunReviewStream 传 offset）；
+3. chunk SSE 事件后端从未发送（前端遗留分支），「第 N 段」实为进度序号；
+4. 版本未 bump、未打包、未提交（按用户要求）；README 等发版再说；
+5. 证据目录 server\docs\feature-review-tracker-2026-11-29\（CONTRACT.md + verify/）。
+### 五、第二轮修复（客户端分段偏移，2026-11-29 10:10）
+
+- 背景：第一轮遗留的「客户端分段审查（>150 行 / >8KB）行号未加 from 偏移、可能指错全文行」已修（即 t18 文档报告的不一致 #1）。
+- 实现（app.html）：cwTrack 增加 offset（5655）；分段循环每段 cwTrack.offset = from（6646），multi 时 seg=ci+1 / segTotal=chunks.length（6647）；cwTrackProgress 里 line = raw + offset、endLine = (endLine||raw) + offset（5779-5792）；分段成功走完 offset=0（6685），cwTrackReset 也置 0（5697）。
+- 探针：probe-read-tracker 新增 E2 两条（段内 line 3 + offset 10 → 「第 13 行」；复位 → 「第 3 行」，:139-147），断言 25 → **27**；本地 2 连跑 **27/27**（r6-read-tracker-run1/2.out.txt）。
+- 回归不变：真 4B read progress 18 条 / 覆盖 1–18 / note 18/18；敏感回归 109/109。
+- 全量仍待跑：断言预期 1,523 + 27 = **1,550**。
+
+---
+
+## 第九十二节（2026-11-29）v1.12.0 收口：审查追踪三项「同船」增强
+
+> 承接第九十一节（v1.11.3 审查进度追踪）。用户批 v1.12.0，在追踪框/浮条之上加三项增强；版本 bump 1.12.0。
+> **收口结果**：全量 71 条 / **1,559 断言** = 69 PASS + 2（ui-web 百度反爬 → 隔离 39/39；ui-debug 亮色断言过期 → 修后隔离 33/33）= **有效 71/71**；终版包 **127,992,763 B / 122.1 MB / 3,955 条目 / SHA256 `1D519C05…F60E`**（构建 258.9 MB / 3,453 文件，包内 README 与仓库同哈希）；发布包冒烟 7 项待跑（见第五节）。
+
+### 一、动机
+
+- 用户要「同船」：追踪不只显示当前读哪，还要能看到已读范围、剩余时间、发现数，并且手动滚动查看时不被拽回、一键回到 AI 当前位置。
+
+### 二、三项实现
+
+1. **已读热图**：findings 阶段把读过的行加 .cwReadDone（淡色底，独立 class 不碰 .cwLine*）；悬停显示该处结论 #cwTrackTip（动态创建、absolute）；reset 清空（app.html:5757-5779 / 5800-5815 / 5715-5721）。
+2. **浮条指标**：#cwReadEst「已读 n/总 行 · 约剩 ns」（线性：elapsed×剩余/已读，只在 read 阶段、文案带「约」）+ #cwReadCount「· 已发现 N 个可疑点」（有 note 的 distinct 行数）（app.html:5873-5887 / 5940-5946）。
+3. **暂停跟随 + 点击跳行**：cwTrack.follow / autoScroll；用户滚动 → follow=false、浮条 .paused + 顶行「已暂停跟随」小标签（#cwReadPaused，不再塞进标题：360px 审查栏会把标题挤成省略号）、点浮条 → cwTrackGoToCurrent 跳当前行并恢复跟随（app.html:5701-5725 / 5782-5791 / 5866 / 5897）。
+
+### 三、版本与探针
+
+- 版本 bump **1.12.0**：app.mjs:47 / package.json:3 / localai.mjs:19 / localai-tui.mjs:1570 / probe-tui-tools.mjs:164,170,177（**5 文件 7 处**）；TUI VER 仍 **2.0.0**。
+- probe-read-tracker：27 → **36 条**（+9：D2 计数/估算 2、E3 暂停/点击 4、F2 热图/提示 2、G 热图清零 1）；本地 **36/36**（verify/v1120-read-tracker-run1.out.txt，10:44）。
+- 真 4B SSE 数字沿用：progress 20（read 18 / 覆盖 1–18 / note 18/18 / 77.7s）；敏感回归沿用 109/109（review-scroll / window-ui / panel-v2 / review-stream）。
+
+### 四、bug 与修复过程（跨三轮）
+
+1. **正则转义被工具字符串吃掉**（t19）：app.mjs 两处正则的 \s/\d 被工具层当转义吃掉 → read progress=0；回读源码还原后 18 条。
+2. **分段审查 offset 缺失**（t21）：>150 行 / >8KB 时行号段内相对；加 cwTrack.offset=from、raw+offset、结束/复位归零；E2 两条 27/27。
+3. **follow 误判**：程序自身 scrollTo 会触发 scroll 事件被当成用户滚动，导致 follow 永远暂停；加 cwTrack.autoScroll 标记，程序滚动前置 true、scroll 事件消费后清零才判定用户滚动。
+4. **热图与提示用独立 class/节点**：.cwReadDone 不碰 .cwLine*、#cwTrackTip 动态创建且 absolute（fixed 会因 .modal backdrop-filter 包含块错位）。
+
+### 五、验证与遗留
+
+- probe-read-tracker **36/36**；全量 **71 条 / 1,559 断言**（= 1,523 + 36）实测 **69 PASS + 2 FAIL**：
+  - probe-ui-web 37/39 —— 百度返回安全验证页（反爬）→ 隔离复跑 **39/39**，判环境红；
+  - probe-ui-debug 32/33 —— 亮色时段断言只接受 `transparent`，而亮色设计值 `#f7f7f4`（非黑底）→ 改按亮度判定，隔离 **33/33**；
+  - 合计口径 **有效 71/71**（证据 `probe-full-2026-11-29-v1120\`）。
+- 打包：终版 `dist\QingYaoTP-AILauncher-v1.12.0.zip` **127,992,763 B / 122.1 MB / 3,955 条目 / SHA256 `1D519C05A8F308D71CB82EAEE73354DBC47F4780BE59784A65C08CBDE407F60E`**；构建 258.9 MB / 3,453 文件；包内 README 与仓库同哈希（17,649 B / `6843F7A2…27C4`）；首轮 127,992,723 / `433BCF4B…` 作废（证据 `packaging-2026-11-29-v1120\`）。
+- 发布包冒烟（终版 zip 解压到工作区之外，等同新用户）：**7 项 244/244 全绿** —— probe-version 14/14（含包内 app.mjs 对账 1.12.0）、probe-debug 54/54、probe-code-review-stream 45/45（跳 3）、probe-readme 21/21、probe-code-window-ui 10/10、probe-code-panel-v2 44/44、probe-review-watchdog 56/56；**review-stream 的 SSE 里实测到 progress 事件**（证明追踪在发布包内真实生效）；无 EPERM、无环境红（证据 `packaging-2026-11-29-v1120\smoke\`）。
+- 现场：8099 空闲；git 未提交（下一节记录发布动作）。
+- 已知限制：热图仅 findings 后展示且上限 500 行、估算为线性外推、探针 E3 直接置 follow=false 未覆盖真实滚动路径、多文件审查不驱动追踪。
+

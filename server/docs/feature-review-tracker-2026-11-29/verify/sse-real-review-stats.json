@@ -1,0 +1,15 @@
+{
+ "codeLines": 23,
+ "totalEvents": 914,
+ "deltaCount": 907,
+ "progressTotal": 3,
+ "readCount": 0,
+ "findingsHeartbeats": 3,
+ "lineMin": null,
+ "lineMax": null,
+ "readWithNote": 0,
+ "readWithoutNote": 0,
+ "secondsMetaToFindings": 124.7,
+ "secondsTotal": 125.4,
+ "readSamples": []
+}

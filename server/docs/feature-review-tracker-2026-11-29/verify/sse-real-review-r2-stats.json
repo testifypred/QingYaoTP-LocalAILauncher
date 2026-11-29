@@ -1,0 +1,104 @@
+{
+ "codeLines": 23,
+ "totalEvents": 629,
+ "deltaCount": 605,
+ "progressTotal": 20,
+ "readCount": 18,
+ "findingsHeartbeats": 2,
+ "lineMin": 1,
+ "lineMax": 18,
+ "distinctReadLines": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18
+ ],
+ "readWithNote": 18,
+ "readWithoutNote": 0,
+ "metaToFindingsSec": 77.7,
+ "totalSec": 78.4,
+ "eventOrder": {
+  "meta": 0,
+  "phase": 624,
+  "findings": 627,
+  "done": 628,
+  "firstRead": 36,
+  "lastProgress": 626
+ },
+ "readSamples": [
+  {
+   "line": 1,
+   "endLine": 1,
+   "note": "函数注释声称包含“明显 bug\"，但代码逻辑中未体现具体 bug 类型，仅作为测试用例存在。"
+  },
+  {
+   "line": 2,
+   "endLine": 2,
+   "note": "`applyDiscount` 函数定义，参数 `items` 和 `rate` 未做类型校验。"
+  },
+  {
+   "line": 3,
+   "endLine": 3,
+   "note": "`total` 初始化正确，但后续累加逻辑存在边界错误。"
+  },
+  {
+   "line": 4,
+   "endLine": 4,
+   "note": "循环条件 `i <= items.length` 导致越界访问，当 `i` 等于 `items.le"
+  },
+  {
+   "line": 5,
+   "endLine": 5,
+   "note": "`items[i].price` 在 `i` 越界时为 `undefined.price`，即 `u"
+  },
+  {
+   "line": 6,
+   "endLine": 6,
+   "note": "`total` 累加后可能变为 `NaN`，影响后续计算。"
+  },
+  {
+   "line": 7,
+   "endLine": 7,
+   "note": "`rate` 判断逻辑 `rate > 1` 将百分比转换为小数，逻辑正确。"
+  },
+  {
+   "line": 8,
+   "endLine": 8,
+   "note": "`discounted` 计算公式 `total - total * rate` 等价于 `tota"
+  },
+  {
+   "line": 9,
+   "endLine": 9,
+   "note": "`toFixed(2)` 返回字符串，若 `total` 为 `NaN` 则返回 `\"NaN\"`。"
+  },
+  {
+   "line": 10,
+   "endLine": 10,
+   "note": "`summarize` 函数定义，遍历 `orders` 并调用 `applyDiscount`。"
+  },
+  {
+   "line": 11,
+   "endLine": 11,
+   "note": "`sum` 累加 `applyDiscount` 返回值，若返回 `\"NaN\"` 则 `sum` 变"
+  },
+  {
+   "line": 12,
+   "endLine": 12,
+   "note": "`summarize` 返回对象，包含 `count` 和 `sum`，若 `sum` 为 `NaN"
+  }
+ ]
+}

@@ -44,7 +44,7 @@ const DEBUG_UI = path.join(HERE, "debug.html");
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 /** 版本号：发版只改这一处；server\package.json 的 version 必须与它一致（probe-version 会查） */
-const APP_VERSION = "1.11.2";
+const APP_VERSION = "1.12.0";
 /** 产品正式名（2026-11-01 起）：QingYaoTP AILauncher；QingYaoTP = QingYaoTestifypred */
 const APP_NAME = "QingYaoTP AILauncher";
 const APP_SUB = "本地 AI";
@@ -3510,6 +3510,7 @@ const FENCE = "\u0060\u0060\u0060";
 const CODE_REVIEW_THINK_SYSTEM = [
   "你是严格的代码审查员。用户会给出【用户意图】【文件】【语言】【代码行数】和代码本身的围栏块。",
   "这一轮只输出「审查思路」：逐条分析可疑点，每行以 - 开头，写清「行号 + 判断依据 + 可能后果」；",
+  "先按行顺序通读：每读完约 10 行，单独输出一行「- 读至第 N 行」（N 是当前读到的行号，只写这一句，不要解释）；",
   "行号必须逐行数准，只能指向真正包含代码的行（有语句/表达式），不要指向空行、注释行或文件末尾的空行。",
   "不要复述整段代码，不要客套，不要输出 JSON，不要输出代码块。",
 ].join("\n");
@@ -3610,6 +3611,7 @@ function codeJobPrompt({ code, lang, file, intent, lineCount }) {
     "【文件】" + (String(file ?? "").trim() || "未命名"),
     "【语言】" + (String(lang ?? "").trim() || "未知"),
     "【代码行数】" + lineCount,
+    "【进度标记】通读时每约 10 行输出一行「- 读至第 N 行」；问题条目写成「- 第 N 行：判断依据 + 可能后果」。",
     "",
     "代码：",
     FENCE + String(lang ?? "").trim(),
@@ -3877,6 +3879,42 @@ async function handleCodeReviewStream(req, res) {
         };
         let idleWatchdog = setTimeout(onIdle, CODE_JOB_IDLE_TIMEOUT_MS);
         const armIdle = () => { clearTimeout(idleWatchdog); idleWatchdog = setTimeout(onIdle, CODE_JOB_IDLE_TIMEOUT_MS); };
+        // 2026-11-29（v1.11.3）审查进度追踪：把第一阶段「读至第 N 行」/「第 N 行：说明」解析成结构化
+        // progress 事件推给界面（浮条 + 追踪框随阅读进度下移）。只发新坐标，避免每 2 字一个 delta 时刷爆。
+        let trackBuf = "";
+        let trackLast = "";
+        const sendProgress = (line, endLine, note) => {
+          const key = String(line) + ":" + String(endLine);
+          if (key === trackLast) return;
+          trackLast = key;
+          try {
+            send({ type: "progress", phase: "read", line, endLine, note: String(note ?? "").slice(0, 160), lineCount });
+          } catch {}
+        };
+        const trackParseRow = (row) => {
+          const t = String(row ?? "").trim();
+          if (!t.startsWith("-")) return;
+          const mRead = /^-\s*读至第\s*(\d+)\s*行/.exec(t);
+          if (mRead) {
+            const n = Math.min(Math.max(1, Number(mRead[1]) || 1), Math.max(1, lineCount));
+            return sendProgress(n, n, "");
+          }
+          const mIssue = /^-\s*第\s*(\d+)\s*(?:[~～–—\-]\s*(\d+))?\s*行\s*[:：]?\s*(.*)$/.exec(t);
+          if (mIssue) {
+            const from = Math.min(Math.max(1, Number(mIssue[1]) || 1), Math.max(1, lineCount));
+            const to = Math.min(Math.max(from, Number(mIssue[2]) || from), Math.max(1, lineCount));
+            return sendProgress(from, to, mIssue[3] || "");
+          }
+        };
+        const trackScan = (final) => {
+          let nl;
+          while ((nl = trackBuf.indexOf("\n")) >= 0) {
+            const row = trackBuf.slice(0, nl);
+            trackBuf = trackBuf.slice(nl + 1);
+            trackParseRow(row);
+          }
+          if (final && trackBuf.trim()) { trackParseRow(trackBuf); trackBuf = ""; }
+        };
         let meta;
         try {
           meta = await session.promptWithMeta(codeJobPrompt({ code, lang, file, intent, lineCount }), {
@@ -3888,9 +3926,12 @@ async function handleCodeReviewStream(req, res) {
               if (c && c.text) {
                 thinkText += c.text;
                 send({ type: "delta", text: c.text });
+                trackBuf += c.text;
+                trackScan(false);
               }
             },
           });
+          trackScan(true);
         } finally {
           clearTimeout(watchdog);
           clearTimeout(idleWatchdog);
@@ -3899,6 +3940,12 @@ async function handleCodeReviewStream(req, res) {
         if (clientGone) throw codeJobError(499, "客户端已断开（已停止）");
         // 第二阶段：把这一轮审查整理成 JSON（同一个 context 里问，很便宜）
         send({ type: "phase", phase: "findings" });
+        // 阶段2 不再转发 delta：每 20s 发一次 progress 心跳，界面能显示「正在整理结论」，
+        // 也顺带解决「后端允许 240s、前端 120s 空闲闸先误判」的老问题（2026-11-22 实测 512s 静默）。
+        const findingsHeartbeat = setInterval(() => {
+          try { send({ type: "progress", phase: "findings", line: 0, endLine: 0, note: "", lineCount }); } catch {}
+        }, 20000);
+        try { send({ type: "progress", phase: "findings", line: 0, endLine: 0, note: "", lineCount }); } catch {}
         const jsonPrompt = [
           "【代码行数】" + lineCount,
           "把上面这次审查整理成一个 JSON 对象，只输出 JSON，不要解释：",
@@ -3928,6 +3975,7 @@ async function handleCodeReviewStream(req, res) {
         } finally {
           clearTimeout(watchdog2);
           clearTimeout(jsonIdleWatchdog);
+          clearInterval(findingsHeartbeat);
         }
         const findings = parseFindingsFromText(String(jm?.responseText ?? ""), lineCount);
         // v1.7.1：模型常把问题标到空行/注释行，落高亮前先吸到最近的真代码行
