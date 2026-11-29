@@ -4339,4 +4339,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 - v1.13.2：保存即审（watch workspace/code，只审 diff hunk，结果进审查收件箱）。
 - v1.13.3：多文件驱动追踪；v1.13.4：可分享审查报告。
 - 遗留：云端/他人复审暂不应用审查记忆。
+- **发布**：commit `9310e1a` + annotated tag `v1.13.1`（`9573cdd`）→ push → CI success → **GitHub Release 已发布**：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.1
+  - 主包 digest `sha256:35fab702…84de9`、视觉包 `sha256:d7924534…a11d3`（均与本地一致）。
+  - 冒烟额外验证：包内 `app\review-memory.mjs` 存在（4,986B 同哈希）且包内实例 `GET /api/code/review/memory` = 200（漏打包清单事故确认修复）。
 

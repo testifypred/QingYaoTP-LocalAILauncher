@@ -1,7 +1,7 @@
 # CONTRACT · v1.13.1 审查记忆 / 误报抑制
 
 > 依赖 v1.13.0 的轨迹/证据链；本增量新增本地记忆库与过滤。**编号说明**：原标 v1.14.0，按用户要求改为 **v1.13.1**（1.13 线补丁号）。
-> 状态：**已实现，待随 v1.13.1 发布**（2026-11-29）。验收：probe-review-memory 29/29、目标回归 213/213、全量 73 条 / 1,617 断言（有效 73/73）、改号后 probe-version 14/14 + probe-tui-tools 52/52。
+> 状态：**已实现并已发布 v1.13.1**（2026-11-29，Release https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.1 ）。验收：probe-review-memory 29/29、目标回归 213/213、全量 73 条 / 1,617 断言（有效 73/73）、改号后 probe-version 14/14 + probe-tui-tools 52/52。
 
 ## 1. 目标
 

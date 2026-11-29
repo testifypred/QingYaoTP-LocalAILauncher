@@ -88,6 +88,20 @@
 
 ---
 
+
+## 发布（2026-11-29）
+
+| 项 | 值 |
+|---|---|
+| commit | **9310e1a** release: v1.13.1（审查记忆 / 误报抑制） |
+| tag | annotated **v1.13.1**（对象 9573cdd） |
+| push | main + tag（SSH over 443） |
+| CI | success |
+| Release | https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.1 |
+| 主包 | 128,000,038 B · digest `sha256:35fab702916851fb1d7da71e77499a13e3d28070a735f54a664c5fa4e5884de9` = 本地 ✓ |
+| 视觉包 | 38,408,198 B · digest `sha256:d7924534…a11d3` = 本地 ✓ |
+| 上传 | `create-release-v1.13.1.mjs`（本机需 `node --use-system-ca`） |
+
 ## 冒烟（2026-11-29 17:21–17:27，工作区外）
 
 - 产物核对：zip **128,000,038 B / 3,956 条目 / SHA256 35FAB702916851FB1D7DA71E77499A13E3D28070A735F54A664C5FA4E5884DE9 实测与定稿一致**。
