@@ -1,6 +1,6 @@
 # CONTRACT · v1.13.2 保存即审（增量审查 + 审查收件箱）
 
-> 依赖 v1.13.1 的审查记忆（增量结果同样按记忆过滤）。状态：进行中（2026-11-29）。
+> 依赖 v1.13.1 的审查记忆（增量结果同样按记忆过滤）。状态：**已实现并已发布 v1.13.2**（2026-11-29，Release https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.2 ）；验收：probe-review-incremental 30/30、目标回归 177/177、全量 74 条 / 1,647 断言（有效 74/74）、发布包冒烟 7 项 244/244。
 
 ## 1. 目标
 

@@ -87,6 +87,20 @@
 
 ---
 
+
+## 发布（2026-11-29）
+
+| 项 | 值 |
+|---|---|
+| commit | **658d8a8** release: v1.13.2（保存即审 / 增量审查 + 审查收件箱） |
+| tag | annotated **v1.13.2**（对象 ff05b0c） |
+| push | main + tag（SSH over 443） |
+| CI | success |
+| Release | https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.2 |
+| 主包 | 128,007,346 B · digest `sha256:c9b51c1f580d29224132e1f84543d02226ec162f4ecb0ef18d470f75fa87836e` = 本地 ✓ |
+| 视觉包 | 38,408,198 B · digest `sha256:d7924534…a11d3` = 本地 ✓ |
+| 上传 | `create-release-v1.13.2.mjs`（本机需 `node --use-system-ca`） |
+
 ## 冒烟（2026-11-29 18:23–18:29，工作区外）
 
 - 产物核对：zip **128,007,346 B / 3,957 条目 / SHA256 C9B51C1F580D29224132E1F84543D02226EC162F4ECB0EF18D470F75FA87836E 实测与定稿一致**。
