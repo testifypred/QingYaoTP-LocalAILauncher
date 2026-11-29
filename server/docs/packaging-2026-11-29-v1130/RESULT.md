@@ -100,6 +100,21 @@
 
 ---
 
+
+
+## 发布（2026-11-29）
+
+| 项 | 值 |
+|---|---|
+| commit | **59d832f** release: v1.13.0（审查轨迹 + 回放 + 证据链） |
+| tag | annotated **v1.13.0**（对象 b9f7e5a） |
+| push | main + tag（SSH over 443）；9f96144..59d832f |
+| CI | success |
+| Release | https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.0 |
+| 主包 | 127,995,475 B · digest `sha256:76e2942ceee58cd7778c90fd4071e6a36b0e799870d562996b1b24cfeeb5029c` = 本地 ✓ |
+| 视觉包 | 38,408,198 B · digest `sha256:d7924534…a11d3` = 本地 ✓ |
+| 上传 | `create-release-v1.13.0.mjs`（本机需 `node --use-system-ca`） |
+
 ## 冒烟（2026-11-29 16:34–16:40，工作区外）
 
 - 产物核对：zip **127,995,475 B / 3,955 条目 / SHA256 76E2942CEEE58CD7778C90FD4071E6A36B0E799870D562996B1B24CFEEB5029C 实测与定稿一致**；包内 app.mjs/package.json=**1.13.0**、TUI `const VER = "2.0.0"`；字体 woff2 5,680B + OFL.txt 5,701B；无 app/llama；包内 app/README.md **17,662B / 629AC5FDEA4C31473E6D65921A178711A3ABCD4919815BA3EB28684F52FD07FD** 与仓库 README 实测同哈希。

@@ -4295,7 +4295,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 - 新探针 29/29；目标回归 5 条 **159/159**（trail 29 + panel-v2 44 + export 66 + window-ui 10 + review-scroll 10）。
 - 全量 **72 条 / 1,588 断言**：71 PASS + 1（`probe-title-ui` 改名落服务端时序 flake → 隔离 13/13 ×2）= **有效 72/72**；本轮无环境红。
 - 打包：构建 258.9 MB / 3,453 文件；终版 zip **127,995,475 B / 122.1 MB / 3,955 条目 / SHA256 `76E2942C…5029C`**（首轮 127,995,461 / `7A88FCE3…` 作废，因 README:191 旧口径修正重打）；包内 README 与仓库同哈希（17,662B）。
-- 冒烟：7 项 244/244（工作区外，待回填/已回填见 packaging RESULT）。
+- 冒烟：7 项 **244/244**（工作区外）。
+- **发布**：commit `59d832f` + annotated tag `v1.13.0`（`b9f7e5a`）→ push → CI success → **GitHub Release 已发布**：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.0
+  - 主包 digest `sha256:76e2942c…5029c`、视觉包 `sha256:d7924534…a11d3`（均与本地一致）。
 
 ### 三、踩坑
 
