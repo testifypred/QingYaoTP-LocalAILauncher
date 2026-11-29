@@ -4268,6 +4268,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
   - 合计口径 **有效 71/71**（证据 `probe-full-2026-11-29-v1120\`）。
 - 打包：终版 `dist\QingYaoTP-AILauncher-v1.12.0.zip` **127,992,763 B / 122.1 MB / 3,955 条目 / SHA256 `1D519C05A8F308D71CB82EAEE73354DBC47F4780BE59784A65C08CBDE407F60E`**；构建 258.9 MB / 3,453 文件；包内 README 与仓库同哈希（17,649 B / `6843F7A2…27C4`）；首轮 127,992,723 / `433BCF4B…` 作废（证据 `packaging-2026-11-29-v1120\`）。
 - 发布包冒烟（终版 zip 解压到工作区之外，等同新用户）：**7 项 244/244 全绿** —— probe-version 14/14（含包内 app.mjs 对账 1.12.0）、probe-debug 54/54、probe-code-review-stream 45/45（跳 3）、probe-readme 21/21、probe-code-window-ui 10/10、probe-code-panel-v2 44/44、probe-review-watchdog 56/56；**review-stream 的 SSE 里实测到 progress 事件**（证明追踪在发布包内真实生效）；无 EPERM、无环境红（证据 `packaging-2026-11-29-v1120\smoke\`）。
-- 现场：8099 空闲；git 未提交（下一节记录发布动作）。
+- 发布：commit **`ed558fb`** + annotated tag **`v1.12.0`**（`01db98a`）→ push（SSH over 443）→ CI success（run 46220414682）→ **GitHub Release 已发布**：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.12.0
+  - 主包 `QingYaoTP-AILauncher-v1.12.0.zip` 127,992,763 B → GitHub digest `sha256:1d519c05…f60e`（与本地一致）
+  - 视觉包 `QingYaoTP-AILauncher-v1.6.0-vision-pack.zip` 38,408,198 B → `sha256:d7924534…a11d3`（一致）
+  - **发布踩坑**：本机 Watt Toolkit 把 `api.github.com` 写进 hosts 指向 127.0.0.1 并做 TLS 中间人，node 原生 fetch 报 `UNABLE_TO_VERIFY_LEAF_SIGNATURE` → 用 **`node --use-system-ca`**（走 Windows 证书库）解决；PowerShell 的 Invoke-RestMethod 本来就走系统库，不受影响。
+- 现场：8099 空闲；Release 已发（tag 指向 release commit，docs 提交随后）。
 - 已知限制：热图仅 findings 后展示且上限 500 行、估算为线性外推、探针 E3 直接置 follow=false 未覆盖真实滚动路径、多文件审查不驱动追踪。
 

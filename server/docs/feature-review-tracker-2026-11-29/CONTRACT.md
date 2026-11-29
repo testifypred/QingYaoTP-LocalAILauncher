@@ -201,7 +201,7 @@ meta（3861）→ delta* 与 progress(read)* 交错（real 4B 实测首个 read 
 - 截图（1408x770）：track-1.png 第 3 行 top=228；track-2.png 第 7 行 top=308；track-3.png 区间 3–5 boxH=60；track-4.png 整理结论阶段 box=false。
 - **全量回归（v1.12.0）**：71 条 / **1,559 断言** = 69 PASS + 2（probe-ui-web 百度反爬 → 隔离 39/39；probe-ui-debug 亮色断言过期 → 改按亮度判定后隔离 33/33）= **有效 71/71**。
 - **打包**：终版 `dist\QingYaoTP-AILauncher-v1.12.0.zip` **127,992,763 B / 122.1 MB / 3,955 条目 / SHA256 `1D519C05A8F308D71CB82EAEE73354DBC47F4780BE59784A65C08CBDE407F60E`**；构建 258.9 MB / 3,453 文件；包内 README 与仓库同哈希。
-- **Release**：见 `.github/RELEASE-v1.12.0.md`（发布状态以 Release 页面为准）。
+- **Release 已发布（2026-11-29）**：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.12.0 （commit `ed558fb`、tag `v1.12.0`、CI success；主包 digest `sha256:1d519c05…f60e`、视觉包 `sha256:d7924534…a11d3`，均与本地一致）。正文 `.github/RELEASE-v1.12.0.md`。
 
 ## 十、证据与相关文档
 

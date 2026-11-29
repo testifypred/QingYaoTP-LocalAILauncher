@@ -99,6 +99,21 @@
 
 ---
 
+
+
+## 发布（2026-11-29）
+
+| 项 | 值 |
+|---|---|
+| commit | **ed558fb** release: v1.12.0（审查过程可视化 + 阶段2 心跳修复） |
+| tag | annotated **v1.12.0**（对象 01db98a） |
+| push | main + tag 走 SSH over 443；67d8be6..ed558fb |
+| CI | success（run 46220414682） |
+| Release | https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.12.0 |
+| 主包 asset | 127,992,763 B · GitHub digest `sha256:1d519c05a8f308d71cb82eaee73354dbc47f4780be59784a65c08cbde407f60e` = 本地 SHA256 ✓ |
+| 视觉包 asset | 38,408,198 B · `sha256:d7924534b30143f3791d26c143b95656306ae1ffa08d52557ee25d56699a11d3` = 本地 SHA256 ✓ |
+| 上传方式 | `create-release-v1.12.0.mjs`（幂等；本机需 `node --use-system-ca` 绕开加速器 TLS 中间人） |
+
 ## 冒烟（2026-11-29 11:20–11:26，工作区外）
 
 - 产物核对：zip **127,992,763 B / 3,955 条目 / SHA256 1D519C05A8F308D71CB82EAEE73354DBC47F4780BE59784A65C08CBDE407F60E 实测与定稿一致**；包内无 `app/llama`、无 `data/cloud-review`；包内字体 `vendor/fonts/noto-serif-sc/`（woff2 5,680B + OFL.txt 5,701B）；包内 `app/localai-tui.mjs` 有 `const VER = "2.0.0"`；包内 app.mjs `APP_VERSION="1.12.0"`、package.json `"version":"1.12.0"`；包内 `app/README.md` **17,649B / 6843F7A2795AC64C7B14E82F2AE1EE767A5AF9F90E527E99AABB935560FA27C4**，与仓库 README 实测同哈希。
