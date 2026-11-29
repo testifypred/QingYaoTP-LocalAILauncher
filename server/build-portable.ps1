@@ -111,6 +111,8 @@ foreach ($need in @(
   (Join-Path $Server 'review-memory.mjs'),
   # v1.13.2 保存即审（app.mjs import 了它）；漏了整包起不来
   (Join-Path $Server 'review-incremental.mjs'),
+  # v1.13.3 审查进度解析（单/多文件共用；app.mjs import 了它）
+  (Join-Path $Server 'review-progress.mjs'),
     (Join-Path $Server 'debug.html'),
     (Join-Path $Server 'localai-debug.mjs'),
     (Join-Path $Server 'localai-debug.cmd'),
@@ -192,6 +194,8 @@ Copy-Item (Join-Path $Server 'code-review-multi.mjs') $AppDir -Force
 Copy-Item (Join-Path $Server 'review-memory.mjs') $AppDir -Force
 # v1.13.2 保存即审：增量审查纯函数模块（变更段计算 / 提示词）；漏了整包起不来
 Copy-Item (Join-Path $Server 'review-incremental.mjs') $AppDir -Force
+# v1.13.3 审查进度解析：单文件/多文件共用（读至/问题行解析）
+Copy-Item (Join-Path $Server 'review-progress.mjs') $AppDir -Force
 Copy-Item (Join-Path $Server 'debug.html') $AppDir -Force
 Copy-Item (Join-Path $Server 'localai-debug.mjs') $AppDir -Force
 Copy-Item (Join-Path $Server 'localai-debug.cmd') $AppDir -Force

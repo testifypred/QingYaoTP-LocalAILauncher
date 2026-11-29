@@ -4370,6 +4370,35 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 - v1.13.3：多文件/整工作区审查驱动追踪框（复用 progress 解析）。
 - v1.13.4：可分享审查报告（HTML/MD + 轨迹 + 三方对照）。
 - 已知限制：变更段粗粒度（区域内未改行会一起进 prompt）、基线只在内存（重启重建基线不补审）、只看 code/ 顶层且 ≤200KB、删除不审。
+---
+
+## 第九十六节（2026-11-29）v1.13.3：多文件 / 整工作区审查驱动追踪框（审查 2.0 收尾）
+
+> 审查 2.0 第四增量（1.13 线补丁号）。补上 v1.11.3 留的短板：多文件/整工作区审查时也能看到「正在读哪个文件的哪几行」。
+
+### 一、做了什么
+
+1. **新模块** server/review-progress.mjs：parseProgressRow（读至第 N 行 / 第 N 行[:：]说明 / 区间 / 1 起夹取）+ createProgressParser（按行缓冲、坐标去重、feed/finish）。
+2. **单文件 handler 改用模块**（行为等价，去掉重复代码）；**多文件 handler 每文件一个 parser**（带 path/index/total），事件 progress{phase:'read', path, line, endLine, note, lineCount}。
+3. **前端多文件**：progress → cwMultiApplyProgress——文件卡实时显示「行 N · 已读 x/y 行」；编辑器无未保存改动时自动 cwOpenFile 当前文件并驱动 cwTrack（line/endLine/note/seg/segTotal + paint + 跟随滚动）；**不写 trail/热图/计数**；多文件 finally 里 cwTrackReset()。
+4. **修真 bug（评审探针发现）**：cwLoadIntoEditor 先置 cwDirty=false 再 cm.setValue，CM 的 changes 事件又把 cwDirty 置 true → 程序化打开文件就显示「未保存」，并让多文件自动跟随失效；加 cwLoading 闸（程序化载入期间 changes 直接 return）+ 载入后再次 cwDirty=false。
+5. **打包清单**：主动补 review-progress.mjs 两处（$need + Copy-Item）。
+
+### 二、验证
+
+- 新探针 probe-review-multi-tracker **19/19**（2 连跑一致；A 模块 8 / B 前端 9（含 B7b 自动打开后 cwDirty=false）/ C 收尾 2）。
+- 目标回归 **214/214**：multi-tracker 19 + **code-review-multi 86（真 4B 多文件 106.5s / 471 事件，事件序里确认 progress 出现）** + panel-v2 44 + trail 29 + read-tracker 36。
+- 全量 **75 条 / 1,666 断言**：74 PASS + 1（ui-web 百度反爬，环境红；隔离 ×2 仍只剩反爬 2 条）= **有效 75/75**。
+
+### 三、踩坑
+
+1. **程序化 setValue 触发 dirty**：凡是「载入文件」的代码路径都会被 CM changes 误标未保存，dirty 也被拿来做「能不能自动切文件」的守卫——两处一起坏。以后载入必须走 cwLoading 闸。
+2. **探针口径按实现校准**：多文件 plan 的 reviewable 是 path 字符串数组、文件信息在 files；写断言前先读懂事件形状。
+
+### 四、状态
+
+- 审查 2.0 的 ①②③④⑤ 全部交付（v1.13.0 / 1.13.1 / 1.13.2 / 1.13.3）。
+- 可选下一步 v1.13.4：可分享审查报告（HTML/MD + 轨迹 + 三方对照 + 截图）。
 - **发布**：commit 658d8a8 + tag v1.13.2（ff05b0c）→ push → CI success → GitHub Release 已发布：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.2 （主包 digest sha256:c9b51c1f…7836e、视觉包 sha256:d7924534…a11d3，均与本地一致）。
 - **发布**：commit `9310e1a` + annotated tag `v1.13.1`（`9573cdd`）→ push → CI success → **GitHub Release 已发布**：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.1
   - 主包 digest `sha256:35fab702…84de9`、视觉包 `sha256:d7924534…a11d3`（均与本地一致）。

@@ -1,0 +1,27 @@
+zip = D:\LocalModels\dist\QingYaoTP-AILauncher-v1.13.3.zip
+bytes      = 128009064
+sha256     = 712435B906CCB89425B8F3249C09DDB2C85E27C86BB6703F7429A7D6723F7999
+entries    = 3958
+files      = 3456
+dirs       = 502
+noPrefix   = 0
+backslash  = 0
+qytpPrefix = 0
+appLlama   = 0
+cloudData  = 0
+dataFiles  = 0
+logFiles   = 0
+modelFiles = 4   (app/vendor/models/*.png 品牌图标，非运行数据)
+pidLogApp  = 0
+rootDirs   = app/ data/ logs/ models/ plugins/ runtime/
+rootFiles  = 9
+reviewProgress = app/review-progress.mjs 2247B / sha256 12B141EE..25B5 == source（同哈希）
+README     = repo 18213B/B3DE5E08..FD9B == zip app/README 18213B/B3DE5E08..FD9B == dist app/README（同哈希）
+package    = app.mjs APP_VERSION=1.13.3 / package.json=1.13.3 / localai-tui VER=2.0.0
+config     = modelDir= autoLoad= vkDevices= visionModel= visionMmproj= ; hasDLocalModels=False
+fonts      = woff2 5680B / OFL.txt 5701B
+licenses   = app/LICENSE, app/NOTICE, app/THIRD_PARTY_NOTICES.md  (3/3)
+hashes     = 14/14 SAME
+exe        = QingYaoTP AILauncher.exe 64000B / DebugTool.exe 42496B
+compare    = v1.13.2 128007346/3957/C9B51C1F... -> v1.13.3 +1718B; entries +1; files +1
+RESULT: ALL PASS

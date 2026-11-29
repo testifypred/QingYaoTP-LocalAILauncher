@@ -170,6 +170,8 @@ $probes=@(
 @{n='probe-review-memory'; a=@($base,$cdp); t=150},
 # 2026-11-29（v1.13.2）：保存即审 / 增量审查 + 审查收件箱（纯函数 + API + 检测 + UI）
 @{n='probe-review-incremental'; a=@($base,$cdp); t=150},
+# 2026-11-29（v1.13.3）：多文件审查驱动追踪框（模块解析 + 文件卡进度 + 脏态守卫）
+@{n='probe-review-multi-tracker'; a=@($base,$cdp); t=150},
   @{n='probe-formula-find'; a=@($cdp); t=150},
   @{n='probe-timestamps'; a=@($base,$cdp); t=180},
   @{n='probe-small-features'; a=@($cdp); t=220},

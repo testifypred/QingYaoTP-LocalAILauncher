@@ -5289,6 +5289,7 @@ let cwReviewMode = '';        // 'review' | 'fix'
 let cwReviewStage = '';       // 'think'（第一阶段）| 'findings'（第二阶段）
 let cwIssues = [];            // 最近一次审查的问题（Claude/契约字段：line/endLine/severity/title/detail/fix）
 let cwMemorySkipped = 0;      // v1.13.1：本次被「审查记忆」抑制掉的问题数（误报/已修）
+let cwLoading = false;        // v1.13.3：程序化载入文件期间不算「未保存改动」（否则多文件自动切文件后 dirty 被误置 true）
 let cwChangedRanges = [];     // 最近一次修正 changes（新代码里的行号区间，1 起始闭区间）
 let cwFixInfo = null;         // 最近一次修正的 added/removed
 let cwLineMarks = [];         // 已加到 CodeMirror 行上的 {h, cls}，用于下一次清掉
@@ -5341,6 +5342,7 @@ function cwEnsureEditor() {
     extraKeys: { 'Ctrl-S': () => cwSaveFile(), 'Cmd-S': () => cwSaveFile() },
   });
   cwCM.on('changes', () => {
+    if (cwLoading) return; // v1.13.3：程序化 setValue 不算用户改动
     if (!cwCurrent) return;
     cwDirty = true;
     cwRenderTabs();
@@ -5385,15 +5387,21 @@ function cwMarkSel() {
 function cwLoadIntoEditor(p, content) {
   const cm = cwEnsureEditor();
   cwCurrent = p || '';
+  cwLoading = true; // v1.13.3：抑制 changes/input 把 dirty 置 true
   cwDirty = false;
-  if (cm) {
-    cm.setOption('mode', cwModeFor(p));
-    cm.setValue(content == null ? '' : content);
-    cm.clearHistory();
-    setTimeout(() => cm.refresh(), 30);
-  } else {
-    cwEditorEl.value = content == null ? '' : content;
+  try {
+    if (cm) {
+      cm.setOption('mode', cwModeFor(p));
+      cm.setValue(content == null ? '' : content);
+      cm.clearHistory();
+      setTimeout(() => cm.refresh(), 30);
+    } else {
+      cwEditorEl.value = content == null ? '' : content;
+    }
+  } finally {
+    cwLoading = false;
   }
+  cwDirty = false; // 程序化载入后一定是干净状态
   cwFileEl.textContent = p || '未打开文件';
   cwSaveEl.disabled = !p;
   cwDeleteEl.disabled = !p;
@@ -7351,12 +7359,39 @@ function cwMultiApplyFileStart(ev) {
   if (c) {
     c.card.classList.add('on');
     c.card.classList.remove('err');
-    if (c.metaEl) c.metaEl.textContent = '行 ' + (Number(ev.lines) || 0) + ' · 审查中…';
+    if (c.metaEl) {
+      c.metaEl.dataset.base = '行 ' + (Number(ev.lines) || 0);
+      c.metaEl.textContent = '行 ' + (Number(ev.lines) || 0) + ' · 审查中…';
+    }
     if (c.thinkEl) { c.thinkEl.hidden = false; c.thinkEl.open = false; }
     if (c.sumEl) c.sumEl.textContent = '审查思路（思考中…）';
     if (c.preEl) c.preEl.textContent = '';
   }
   cwSetMultiState('正在审查 ' + cwMultiProgress.index + '/' + total + '：' + path);
+  // v1.13.3：多文件审查时自动把当前文件载入编辑器，追踪框才能跟着画（编辑器有未保存改动时不动它）
+  if (!cwDirty && path && cwCurrent !== path) cwOpenFile(path).catch(() => {});
+}
+
+/** v1.13.3：多文件审查的进度事件 —— 更新文件卡「已读 x/y 行」，并在编辑器干净时驱动追踪框 */
+function cwMultiApplyProgress(ev) {
+  const path = String(ev.path || '');
+  const line = Number(ev.line) || 0;
+  if (!path || !line) return;
+  const c = cwMultiCardEls.get(path);
+  if (c && c.metaEl) {
+    const base = c.metaEl.dataset.base || '';
+    c.metaEl.textContent = (base ? base + ' · ' : '') + '已读 ' + line + '/' + (Number(ev.lineCount) || '?') + ' 行';
+  }
+  // 只有「编辑器里就是当前审查的文件」且没有未保存改动时才动追踪框（否则会画到错误内容上）
+  if (cwDirty || !cwCurrent || cwCurrent !== path) return;
+  cwTrack.phase = 'read';
+  cwTrack.line = line;
+  cwTrack.endLine = Number(ev.endLine) || line;
+  cwTrack.note = String(ev.note || '');
+  cwTrack.seg = Math.max(1, Number(ev.index) || 1);
+  cwTrack.segTotal = Math.max(0, Number(ev.total) || 0);
+  cwTrackPaint();
+  cwTrackScrollFollow(line);
 }
 
 /** cross：跨文件总览（summary + findings；失败也不影响前面的结果） */
@@ -7683,6 +7718,7 @@ async function cwReviewMulti(scope) {
       if (ev.type === 'meta') cwMultiApplyMeta(ev);
       else if (ev.type === 'plan') cwMultiApplyPlan(ev);
       else if (ev.type === 'file-start') cwMultiApplyFileStart(ev);
+      else if (ev.type === 'progress') cwMultiApplyProgress(ev);
       else if (ev.type === 'delta') cwMultiAppendThink(cwMultiCardEls.get(String(ev.path || '')), ev.text);
       else if (ev.type === 'file-findings') cwMultiApplyFileFindings(ev);
       else if (ev.type === 'file-error') cwMultiApplyFileError(ev);
@@ -7711,6 +7747,7 @@ async function cwReviewMulti(scope) {
     cwStopRequested = false;
     if (cwMultiProgress) cwMultiProgress = { index: 0, total: cwMultiProgress.total, path: '', name: '' };
     for (const c of cwMultiCardEls.values()) if (c && c.card) c.card.classList.remove('on');
+    cwTrackReset(); // v1.13.3：多文件审查结束收起追踪框/浮条（不残留上一个文件的坐标）
     cwRefreshActionButtons();
   }
 }

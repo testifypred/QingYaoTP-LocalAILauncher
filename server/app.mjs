@@ -19,6 +19,8 @@ import { extractTextBuffer } from "./doc-extract.mjs";
 import { loadMemory, saveMemory, markMemory, clearMemory, applyReviewMemory, issueFingerprint, normalizeText, emptyMemory } from "./review-memory.mjs";
 // 保存即审 / 增量审查（v1.13.2）：变更段计算 + 提示词（纯函数），watch 收件箱在 app.mjs 里
 import { computeHunks, buildIncrementalPrompt, clampIncrementalIssues, hashText, splitLines, summarizeHunks, INCREMENTAL_SYSTEM } from "./review-incremental.mjs";
+// 审查进度解析（v1.13.3）：单文件/多文件共用同一套「读至/问题」解析
+import { createProgressParser } from "./review-progress.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 import { getLlama, resolveChatWrapper, LlamaChatSession, TokenMeter, defineChatSessionFunction, DraftSequenceTokenPredictor } from "node-llama-cpp";
@@ -55,7 +57,7 @@ const DEBUG_UI = path.join(HERE, "debug.html");
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 /** 版本号：发版只改这一处；server\package.json 的 version 必须与它一致（probe-version 会查） */
-const APP_VERSION = "1.13.2";
+const APP_VERSION = "1.13.3";
 /** 产品正式名（2026-11-01 起）：QingYaoTP AILauncher；QingYaoTP = QingYaoTestifypred */
 const APP_NAME = "QingYaoTP AILauncher";
 const APP_SUB = "本地 AI";
@@ -3890,42 +3892,12 @@ async function handleCodeReviewStream(req, res) {
         };
         let idleWatchdog = setTimeout(onIdle, CODE_JOB_IDLE_TIMEOUT_MS);
         const armIdle = () => { clearTimeout(idleWatchdog); idleWatchdog = setTimeout(onIdle, CODE_JOB_IDLE_TIMEOUT_MS); };
-        // 2026-11-29（v1.11.3）审查进度追踪：把第一阶段「读至第 N 行」/「第 N 行：说明」解析成结构化
-        // progress 事件推给界面（浮条 + 追踪框随阅读进度下移）。只发新坐标，避免每 2 字一个 delta 时刷爆。
-        let trackBuf = "";
-        let trackLast = "";
-        const sendProgress = (line, endLine, note) => {
-          const key = String(line) + ":" + String(endLine);
-          if (key === trackLast) return;
-          trackLast = key;
-          try {
-            send({ type: "progress", phase: "read", line, endLine, note: String(note ?? "").slice(0, 160), lineCount });
-          } catch {}
-        };
-        const trackParseRow = (row) => {
-          const t = String(row ?? "").trim();
-          if (!t.startsWith("-")) return;
-          const mRead = /^-\s*读至第\s*(\d+)\s*行/.exec(t);
-          if (mRead) {
-            const n = Math.min(Math.max(1, Number(mRead[1]) || 1), Math.max(1, lineCount));
-            return sendProgress(n, n, "");
-          }
-          const mIssue = /^-\s*第\s*(\d+)\s*(?:[~～–—\-]\s*(\d+))?\s*行\s*[:：]?\s*(.*)$/.exec(t);
-          if (mIssue) {
-            const from = Math.min(Math.max(1, Number(mIssue[1]) || 1), Math.max(1, lineCount));
-            const to = Math.min(Math.max(from, Number(mIssue[2]) || from), Math.max(1, lineCount));
-            return sendProgress(from, to, mIssue[3] || "");
-          }
-        };
-        const trackScan = (final) => {
-          let nl;
-          while ((nl = trackBuf.indexOf("\n")) >= 0) {
-            const row = trackBuf.slice(0, nl);
-            trackBuf = trackBuf.slice(nl + 1);
-            trackParseRow(row);
-          }
-          if (final && trackBuf.trim()) { trackParseRow(trackBuf); trackBuf = ""; }
-        };
+        // 2026-11-29（v1.11.3 起，v1.13.3 抽成模块）：把第一阶段「读至第 N 行」/「第 N 行：说明」
+        // 解析成结构化 progress 事件推给界面（浮条 + 追踪框随阅读进度下移）。只发新坐标。
+        const track = createProgressParser({
+          lineCount,
+          emit: (p) => send({ type: "progress", phase: "read", line: p.line, endLine: p.endLine, note: p.note, lineCount }),
+        });
         let meta;
         try {
           meta = await session.promptWithMeta(codeJobPrompt({ code, lang, file, intent, lineCount }), {
@@ -3937,12 +3909,11 @@ async function handleCodeReviewStream(req, res) {
               if (c && c.text) {
                 thinkText += c.text;
                 send({ type: "delta", text: c.text });
-                trackBuf += c.text;
-                trackScan(false);
+                track.feed(c.text);
               }
             },
           });
-          trackScan(true);
+          track.finish();
         } finally {
           clearTimeout(watchdog);
           clearTimeout(idleWatchdog);
@@ -4176,6 +4147,12 @@ async function handleCodeReviewMultiStream(req, res) {
               () => ac.abort(codeJobError(504, "第 " + index + " 个文件审查超时（" + Math.round(MULTI_FILE_TIMEOUT_MS / 1000) + "s 没有跑完）：换个模型或先单独审查它")),
               MULTI_FILE_TIMEOUT_MS,
             );
+            // v1.13.3：多文件也用同一套进度解析（带 path/index），让整工作区审查能驱动追踪框/文件卡进度
+            const track = createProgressParser({
+              lineCount,
+              path: filePath,
+              emit: (q) => send({ type: "progress", phase: "read", path: filePath, index, total, line: q.line, endLine: q.endLine, note: q.note, lineCount }),
+            });
             let meta;
             try {
               meta = await session.promptWithMeta(
@@ -4188,10 +4165,12 @@ async function handleCodeReviewMultiStream(req, res) {
                     if (c && c.text) {
                       thinkText += c.text;
                       send({ type: "delta", index, path: filePath, text: c.text });
+                      track.feed(c.text);
                     }
                   },
                 },
               );
+              track.finish();
             } finally {
               clearTimeout(watchdog);
             }
