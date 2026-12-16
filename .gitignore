@@ -8,6 +8,9 @@
 # 发布包：由 server/build-portable.ps1 一键重建，不入库（体积 250MB+）
 dist/
 
+# 随包 Node 运行时（构建时复制生成，不入库）
+runtime/
+
 # 依赖
 node_modules/
 
