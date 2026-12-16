@@ -1,0 +1,42 @@
+﻿LAUNCHER_PID=29996
+STOP_EXIT=0 STOP_MS=2037
+8099_FREE=True AFTER_SEC=4
+--- PROCESSES ---
+PROC pid=7968 name=DeepSeek Harness.exe path=D:\DeepSeek Harness\DeepSeek Harness.exe
+PROC pid=29996 name=QingYaoTP AILauncher.exe path=C:\Temp\qytp-handover-drill-2026-12-17\install\QingYaoTP AILauncher.exe
+PROC pid=3948 name=msedgewebview2.exe path=C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe
+PROC pid=25016 name=msedgewebview2.exe path=C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe
+PROC pid=12180 name=msedgewebview2.exe path=C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe
+PROC pid=33536 name=msedgewebview2.exe path=C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe
+PROC pid=16412 name=msedgewebview2.exe path=C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe
+PROC pid=4276 name=msedgewebview2.exe path=C:\Program Files (x86)\Microsoft\EdgeWebView\Application\159.0.4402.55\msedgewebview2.exe
+PROC pid=32220 name=DeepSeek Harness.exe path=D:\DeepSeek Harness\DeepSeek Harness.exe
+PROC pid=28072 name=powershell.exe path=C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+--- TARGET PORTS ---
+ALL_TARGET_PORTS_FREE
+--- HEADLESS EDGE ---
+NO_HEADLESS_EDGE_9333
+--- LAUNCHER NODE 1052 ALIVE? ---
+NODE_1052_PRESENT=False
+LAUNCHER_PRESENT=True
+--- STOP OUT/ERR ---
+STOP_OUT=
+STOP_ERR=
+--- APP LOG TAIL ---
+16:07:40 插件：3 个可用（C:\Temp\qytp-handover-drill-2026-12-17\install\plugins）
+16:07:56 加载 qwen3-5-4B-Q4_K_M.gguf (context 16384) ...
+16:08:08 就绪: qwen3-5-4B-Q4_K_M.gguf | context 16384 | layers 33 | KV q8_0 | 思考能力支持 | 12.6s
+16:08:29 调试面板：导出诊断包 qy-diagnostics-20261217-000829.zip（20418 字节 / 6 个文件）
+16:08:31 调试面板：清理崩溃记录 （本来就没有）
+16:08:32 调试面板：导出诊断包 qy-diagnostics-20261217-000832.zip（20588 字节 / 6 个文件）
+16:09:15 代码审查(流式) probe-review.js 上下文 8192 问题 1 42s
+16:09:25 代码修正 probe-review.js 范围 all 改 1 行/删 1 行 9.4s
+16:11:59 代码审查(流式) probe-rev-mxqbv38s.js 上下文 8192 问题 1 38.7s
+16:12:10 代码修正 probe-rev-mxqbv38s.js 范围 all 改 1 行/删 1 行 9.5s
+16:12:17 代码修正 probe-rev-mxqbv38s.js 范围 single 改 1 行/删 1 行 6.1s
+16:14:04 收到退出指令，正在关闭 ...
+--- LAUNCHER LOG TAIL ---
+2026-12-17 00:07:37  node 已拉起（pid 1052）
+2026-12-17 00:07:40  [watchdog] start interval=5s timeout=3s stall=90s（/health 连续无响应即强杀并重启）
+2026-12-17 00:07:40  已用 WebView2 打开内嵌窗口（1960x1435，缩放 1.75，状态 Normal）
+2026-12-17 00:14:06  [watchdog] skip reason=user-stopped（服务已按用户请求停止，不自动拉起）

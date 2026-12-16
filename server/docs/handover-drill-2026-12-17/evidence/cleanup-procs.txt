@@ -1,0 +1,9 @@
+﻿KILL_TREE launcher pid=29996 (path verified)
+TASKKILL_EXIT=0
+TASKKILL_OUT=SUCCESS: The process with PID 25016 (child process of PID 3948) has been terminated. / SUCCESS: The process with PID 12180 (child process of PID 3948) has been terminated. / SUCCESS: The process with PID 33536 (child process of PID 3948) has been terminated. / SUCCESS: The process with PID 16412 (child process of PID 3948) has been terminated. / SUCCESS: The process with PID 4276 (child process of PID 3948) has been terminated. / SUCCESS: The process with PID 3948 (child process of PID 29996) has been terminated. / SUCCESS: The process with PID 29996 (child process of PID 17728) has been terminated. / 
+DRILL_EXE_PROCESSES_LEFT=0
+DRILL_WEBVIEW2_LEFT=0
+HEADLESS_EDGE_9333_LEFT=0
+TARGET_PORTS_LISTENING=0
+LAUNCHER_PRESENT=False
+NODE_1052_PRESENT=False

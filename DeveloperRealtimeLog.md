@@ -4481,3 +4481,38 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 - `/api/version` 复核：8099 现运行 `dist\QingYaoTP AILauncher\` 的 **v1.13.3**（version=1.13.3、dir=`D:\LocalModels\dist\QingYaoTP AILauncher\app`、pid 18884）；`/api/state` 的 `loaded = qwen3-5-4B-Q4_K_M.gguf`。
 - 旧 `dist\LocalAI\` 的 v1.0.0（`启动本地AI.exe`）已停止、不再占用 8099；旧目录仍在，误启动会抢占 8099（坑保留，见 `交接指南.md` 第 7 节第 12 条）。
 - 根目录 `tmp-*.mjs` 是用户临时脚本，稍后自删，已从待办中移除；补记复核时 5 个（新增 `tmp-last-assistant.mjs`、`tmp-wait-turn.mjs`），工作树 **36 项 = 7 M + 29 ??**（2026-12-15 00:18）。
+## 第九十九节（2026-12-17）本地文档提交、Key 清理与交接演练
+
+> 本轮只做本地提交、清理、演练：不改业务源码、不 bump、不 push、不发版；全量回归未重跑。
+
+### 一、做了什么
+
+1. 提交文档：`632a9d4` docs: 刷新交接文档（2026-12-15 状态与未决事项）——7 个已修改文档 + 3 个未跟踪交接文档；10 files changed, 561 insertions(+), 13 deletions(-)；未 push。
+2. `.gitignore`：`64d213b` chore 增加 `runtime/`（只新增 3 行；保留原混合行尾 7 处 CRLF；`git check-ignore -v runtime/x` 生效）。
+3. Key 清理：删除 `data\cloud-review.json`（173 B）与 `dist\QingYaoTP AILauncher\data\cloud-review.json`（172 B），两处均为真实 DeepSeek Key（sk- 开头、35 字符）。删除前扫描：工作树仅这 2 处、git 历史 0 命中、发布 zip 的 3,456 个文件 0 命中；删除后全盘（含备份目录、演练临时目录）无 `cloud-review*`。已提交文档中 3 处截断 Key 前缀（`交接指南.md:181`、`交接词-2026-12-01.md:53`、`新会话启动词.md:12`）在状态刷新提交中脱敏为 `sk-…`；完整 Key 从未入库。Key 与 PAT 轮换仍待用户。
+4. 状态刷新：`交接指南.md`、`交接文档.md`、`新会话启动词.md`、`server/docs/交接词-2026-12-01.md` 更新 2026-12-17 状态，`technique/README.md` 日志节数 98 → 99，`DeveloperRealtimeLog.md` 追加本节；`server/docs/handover-drill-2026-12-17/` 保存演练结果与证据（磁盘 52 文件；git 入库 50 = RESULT.md 1 + evidence 47 + scripts 2，2 张截图按 `.gitignore` 仅本地保留）。
+5. 未跟踪变化：5 个 `tmp-*.mjs` 在本轮开始前（2026-12-17 00:01 复核 `git status` 时）已不存在，由用户此前自删；提交 3 份交接文档后剩 21 项未跟踪（20 个历史调试 + `dsh-cost-recorder/`）。
+
+### 二、交接演练（2026-12-17 00:02–00:17，工作区外 C:\Temp\qytp-handover-drill-2026-12-17）
+
+- `build-portable.ps1 -OutDir` 临时目录：exit 0，17s；3,456 文件 / 271,506,250 B；未运行不带 `-OutDir` 的构建，未读写 `D:\LocalModels\dist`。
+- `make-zip.ps1`：exit 0，74.3s；128,009,063 B / 3,958 条目 / 3,456 文件 + 502 目录项，SHA256 `E68CF672…F467`。与发布包 128,009,064 B 差 1 B，来自 config 空键 CRLF→LF 消毒（构建时间不同；条目/文件/目录/关键哈希与基线一致），不是新发布包。
+- zip 自检 **32/32 PASS**：无 app/llama、无 data/cloud-review*、/data/ 与 /logs/ 无文件、config 已消毒（modelDir/autoLoad/vkDevices/visionModel/visionMmproj 全空）、版本 1.13.3 / TUI 2.0.0、README/许可/review-progress.mjs/字体同哈希、源码↔zip 29/29 SAME。
+- 解压到工作区外并仅改 `modelDir=D:\LocalModels`；launcher 起服务：`/api/version` version=1.13.3、dir=临时 `install\app`；`POST /api/load` 4B ctx 16384 HTTP 200，ready 12.9s。
+- 冒烟 7 项 **244/244**（0 FAIL）：probe-version 14、probe-debug 54、probe-code-review-stream 45（`PROBE_SKIP_SWITCH=1` 跳过 3）、probe-readme 21、probe-code-window-ui 10、probe-code-panel-v2 44、probe-review-watchdog 56（隔离副本跑，未写真实 `server\server.pid`）；全部 exit 0。
+- 收尾：`--stop` exit 0；临时 launcher 托盘树按路径核实后清掉；8099/9333/8198–8205 空闲、无残留；大体积临时目录已清理，保留 RESULT.md + evidence\（已归档到 `server/docs/handover-drill-2026-12-17/`）。
+- 已知探针副作用：`probe-readme` 经 `POST /api/onboarding` 重写 `workspace\onboarding.json`（89 B；仅 `updatedAt` → 1797437414206 / mtime 变，done=true / scannedAt=0 / readmeShown=true 不变）；`probe-code-panel-v2` 在 `workspace\code` 临时建删 2 文件、前后 4 文件哈希清单 diff=0；详见 `server/docs/handover-drill-2026-12-17/RESULT.md` 第十节。
+- 发布物核对：`dist\QingYaoTP-AILauncher-v1.13.3.zip` 仍 128,009,064 B / SHA256 `712435B906CCB89425B8F3249C09DDB2C85E27C86BB6703F7429A7D6723F7999`；`dist\QingYaoTP AILauncher`（不含 data）演练前后均 3,475 文件 / 29,206,946,005 B；演练未启动 dist 实例。
+
+### 三、未决（等用户）
+
+1. 用户轮换/吊销 DeepSeek Key 与 PAT（删除 JSON 不等于吊销 Key）。
+2. 是否 push 本轮 3 个本地提交（`origin/main` 仍 `aed450d`）。
+3. 20 个历史调试文件、`dsh-cost-recorder/` 去留。
+4. 是否继续 v1.13.4 可分享审查报告 / 首装 `modelDir` 引导 / 探针数据目录隔离（需用户明确同意）；全量回归未重跑。
+
+### 四、备注
+
+- 2026-12-17 00:01 复核时 8099 已空闲（原 dist 实例 pid 18884 不在）；`dist\LocalAI\` 旧 v1.0.0 目录仍在。
+- 演练只重跑发布包冒烟 7 项 244/244；全量 96 探针 / 75 条 / 1,666 断言仍是 2026-11-29 基线，本轮未重跑。
+- 代码/版本零改动：`server/app.mjs`、`server/app.html`、`server/package.json` 相对 `aed450d` 未变，仍 v1.13.3。

@@ -1,0 +1,125 @@
+﻿== FILES UNDER D:\LocalModels MODIFIED AFTER 2026-12-17 00:02:30 (excluding .git) ==
+D:\LocalModels\.gitignore | 2309 | 2026-12-17T00:06:50.0427821+08:00
+D:\LocalModels\workspace\onboarding.json | 89 | 2026-12-17T00:10:14.2074293+08:00
+
+== DIRS UNDER D:\LocalModels MODIFIED AFTER 2026-12-17 00:02:30 (excluding .git) ==
+D:\LocalModels\data | 2026-12-17T00:06:56.6488259+08:00
+D:\LocalModels\dist\QingYaoTP AILauncher\data | 2026-12-17T00:06:56.6659580+08:00
+D:\LocalModels\workspace\code | 2026-12-17T00:12:20.0502281+08:00
+
+== WORKSPACE ROOT NOW ==
+
+Mode   Name                        Length LastWriteTime      
+----   ----                        ------ -------------      
+d----- code                               2026/12/17 0:12:20 
+d----- rag                                2026/11/29 19:02:44
+d----- session-snapshots                  2026/12/15 0:10:48 
+d----- sessions                           2026/12/15 0:10:47 
+-a---- 2026年8月高三生物评分细则(2).docx     17037  2026/11/5 23:24:35 
+-a---- backup.json                 74     2026/11/29 19:03:32
+-a---- chat-2026-10-18_10-08-08.md 7075   2026/10/18 18:08:08
+-a---- discovery.json              119    2026/11/29 19:02:54
+-a---- note.txt                    38     2026/10/25 10:00:56
+-a---- onboarding.json             89     2026/12/17 0:10:14 
+-a---- plugins.json                20     2026/11/29 18:57:28
+-a---- rag-seed.md                 170    2026/11/7 11:07:56 
+
+
+
+== D:\LocalModels\logs NOW ==
+
+Mode   Name                   Length LastWriteTime      
+----   ----                   ------ -------------      
+d----- handoff-smoke                 2026/12/2 23:52:53 
+d----- __pycache__                   2026/11/16 0:18:34 
+-a---- add-ch10.mjs           438    2026/11/18 23:43:02
+-a---- append-log.mjs         5322   2026/11/16 23:48:28
+-a---- append67.mjs           494    2026/11/18 23:42:50
+-a---- ch10.txt               2628   2026/11/18 23:43:02
+-a---- check-viewport.mjs     1068   2026/11/15 23:42:50
+-a---- ci-step.ps1            541    2026/11/17 23:54:19
+-a---- ci-step2.ps1           589    2026/11/17 23:54:35
+-a---- cloud-probe.mjs        1665   2026/11/16 23:37:25
+-a---- cloud-probe2.mjs       3289   2026/11/16 23:37:49
+-a---- cloud-real-test.mjs    2509   2026/11/16 23:42:22
+-a---- cloud-release-test.mjs 1829   2026/11/16 23:47:47
+-a---- commit-v180.txt        3478   2026/11/16 0:08:27 
+-a---- commit-v181.txt        2675   2026/11/16 23:54:18
+-a---- crop-editor.png        270847 2026/11/16 0:18:00 
+-a---- crop-lines.png         253051 2026/11/16 0:19:13 
+-a---- crop-lines2.png        517495 2026/11/16 0:19:18 
+-a---- crop-panel.png         116177 2026/11/16 0:18:00 
+-a---- crop-status.png        93560  2026/11/16 0:18:00 
+-a---- dev-8099.err.txt       962    2026/11/20 23:48:59
+-a---- dev-8099.out.txt       19370  2026/11/20 23:57:00
+-a---- dev-8299.err.log       294    2026/11/16 23:51:07
+-a---- dev-8299.out.log       8007   2026/11/16 23:51:19
+-a---- dev-full.err.log       1256   2026/11/15 23:16:39
+-a---- dev-full.out.log       14565  2026/11/15 23:21:39
+-a---- dev-r2.err.log         815    2026/11/15 23:39:03
+-a---- dev-r2.out.log         10481  2026/11/15 23:41:10
+-a---- dev-r3.err.log         815    2026/11/16 0:01:34 
+-a---- dev-r3.out.log         10487  2026/11/16 0:04:00 
+-a---- dev-server.err.log     0      2026/11/11 23:53:55
+-a---- dev-server.out.log     2538   2026/11/12 0:04:32 
+-a---- dev-server2.err.log    0      2026/11/11 0:09:41 
+-a---- dev-server2.out.log    615    2026/11/11 0:15:42 
+-a---- diag-history.jsonl     22628  2026/11/29 18:56:52
+-a---- dist-smoke.err.log     0      2026/11/10 23:18:58
+-a---- dist-smoke.out.log     451    2026/11/10 23:19:10
+-a---- edge-ud.txt            80     2026/11/20 23:13:04
+-a---- fill181.mjs            1553   2026/11/16 23:53:33
+-a---- final-cloud-check.mjs  1307   2026/11/16 23:54:43
+-a---- fix-header.mjs         534    2026/11/18 23:41:58
+-a---- fix-line5.mjs          431    2026/11/18 23:42:06
+-a---- fix-logheader.mjs      440    2026/11/18 23:42:55
+-a---- fix-opening.mjs        671    2026/11/18 23:41:47
+-a---- fix-readme-tech.mjs    564    2026/11/18 23:43:12
+-a---- fix-rel.mjs            336    2026/11/17 23:37:58
+-a---- fixlog.cjs             823    2026/11/15 23:44:18
+-a---- fixlog2.mjs            1555   2026/11/16 23:48:35
+-a---- fixlog3.mjs            1210   2026/11/16 23:48:49
+-a---- fmt-readme.mjs         1025   2026/11/17 23:25:23
+-a---- full-run-driver.log    1166   2026/11/15 23:06:10
+-a---- full-run-r2-driver.log 836    2026/11/15 23:40:52
+-a---- full-run-r3-driver.log 838    2026/11/16 0:03:40 
+-a---- log-header.txt         397    2026/11/18 23:42:55
+-a---- navigate-8099.mjs      1059   2026/11/20 23:13:15
+-a---- new-header.txt         410    2026/11/16 23:48:49
+-a---- new-header2.txt        484    2026/11/18 23:41:58
+-a---- new-line5.txt          688    2026/11/18 23:42:06
+-a---- new-opening.txt        1283   2026/11/18 23:41:47
+-a---- p-new1.txt             1034   2026/11/18 23:42:23
+-a---- p-new2.txt             1924   2026/11/18 23:42:23
+-a---- p-old1.txt             142    2026/11/18 23:42:23
+-a---- p-old2.txt             30     2026/11/18 23:42:23
+-a---- patch-handover.mjs     710    2026/11/18 23:42:23
+-a---- r-new.txt              1635   2026/11/18 23:43:12
+-a---- r-old.txt              184    2026/11/18 23:43:12
+-a---- release-v180.log       722    2026/11/16 0:05:14 
+-a---- sec67.txt              4747   2026/11/18 23:42:50
+-a---- snippet-star.py        342    2026/11/16 0:18:33 
+-a---- start-full-v180-r2.ps1 2372   2026/11/15 23:09:53
+-a---- start-full-v180-r3.ps1 1842   2026/11/15 23:43:28
+-a---- start-full-v180.ps1    2880   2026/11/15 22:44:40
+-a---- start-release-v180.ps1 2174   2026/11/15 23:24:23
+-a---- sweep.mjs              5725   2026/11/16 0:24:03 
+-a---- vision.log             113733 2026/11/29 19:12:33
+-a---- _dev.err.txt           0      2026/11/15 10:33:14
+-a---- _dev.out.txt           468    2026/11/15 10:33:29
+-a---- _dev8098.err.txt       0      2026/11/15 9:32:41 
+-a---- _dev8098.out.txt       302    2026/11/15 9:32:50 
+-a---- _session-bak-path.txt  60     2026/11/14 0:01:37 
+
+
+
+== D:\LocalModels\server app logs NOW ==
+
+Name        Length LastWriteTime      
+----        ------ -------------      
+app.err.log    147 2026/10/18 13:59:23
+app.log       1578 2026/10/18 14:28:18
+app.run.log    365 2026/10/18 14:19:55
+
+
+

@@ -1,0 +1,9 @@
+﻿EXTRACT_OK=true
+TOP_LEVEL=QingYaoTP AILauncher-v1.13.3
+EXTRACT_SEC=14.2
+INSTALL_FILES=3456
+INSTALL_DIRS=501
+INSTALL_BYTES=271506245 (258.93 MB)
+EXE_EXISTS=True
+ROOT_ENTRIES=app; data; logs; models; plugins; runtime; config.ini; DebugTool.exe; localai.ico; Microsoft.Web.WebView2.Core.dll; Microsoft.Web.WebView2.WinForms.dll; QingYaoTP AILauncher.exe; vc_redist.x64.exe; WebView2Loader.dll; 使用说明.txt
+ELAPSED_SEC=15.5

@@ -1,0 +1,4 @@
+﻿BOM_BEFORE=True BOM_AFTER=True BYTES_BEFORE=1818 BYTES_AFTER=1832
+MODELDIR_LINE=modelDir=D:\LocalModels
+CHANGED_LINES=1
+line 20: [modelDir=] -> [modelDir=D:\LocalModels]

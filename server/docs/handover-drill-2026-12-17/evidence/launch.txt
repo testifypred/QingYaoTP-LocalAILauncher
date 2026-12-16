@@ -1,0 +1,8 @@
+﻿LAUNCHER_PID=29996
+HEALTH_OK=True AFTER_SEC=5.1
+HEALTH_RAW={"status":"ok","model":null,"context":0,"gpu":"vulkan"}
+VERSION_OK=True AFTER_SEC=5.1
+VERSION=1.13.3 | dir=C:\Temp\qytp-handover-drill-2026-12-17\install\app | pid=1052 | port=8099 | node=v24.19.0 | commit= | builtAt=2026-11-29T10:32:52.000Z | buildSource=mtime | dirty=False | startedAt=2026-12-16T16:07:38.184Z
+DIR_MATCH=True expected=C:\Temp\qytp-handover-drill-2026-12-17\install\app
+VERSION_MATCH=True
+ELAPSED_SEC=5.3

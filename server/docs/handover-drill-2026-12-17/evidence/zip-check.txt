@@ -1,0 +1,63 @@
+﻿zip = C:\Temp\qytp-handover-drill-2026-12-17\dist\QingYaoTP-AILauncher-v1.13.3.zip
+bytes = 128009063 (122.08 MB)
+sha256 = E68CF6721649F326EE323F48F228099E0F04F15217B838125A27B1B08CA4F467
+entries = 3958
+files = 3456
+dirs = 502
+rootPrefix = QingYaoTP AILauncher-v1.13.3/
+noPrefix = 0
+backslash = 0
+qytpPrefix = 0
+appLlama = 0
+cloudData = 0
+dataFiles = 0
+logFiles = 0
+rootModelsFiles = 0
+modelFiles = 4
+pidLogApp = 0
+rootDirs = app/, data/, logs/, models/, plugins/, runtime/
+rootFiles = 9 [config.ini; DebugTool.exe; localai.ico; Microsoft.Web.WebView2.Core.dll; Microsoft.Web.WebView2.WinForms.dll; QingYaoTP AILauncher.exe; vc_redist.x64.exe; WebView2Loader.dll; 使用说明.txt]
+[PASS] zip_readable_and_entries :: entries=3958 files=3456 dirs=502
+[PASS] structure_exact_baseline :: expected 3958/3456/502; actual 3958/3456/502
+[PASS] all_entries_under_root_prefix :: noPrefix=0
+[PASS] no_backslash_entries :: backslash=0
+[PASS] no_qytp_staging_prefix :: qytpPrefix=0
+[PASS] no_duplicate_entries :: dups=0
+[PASS] no_app_llama :: appLlama=0
+[PASS] no_data_cloud_review :: cloudData=0
+[PASS] data_dir_has_no_files :: dataFiles=0
+[PASS] logs_dir_has_no_files :: logFiles=0
+[PASS] root_models_dir_empty :: rootModelsFiles=0
+[PASS] only_vendor_brand_pngs_in_models :: app/vendor/models/*.png=4
+[PASS] no_pid_log_tmp_files :: pid/log/tmp=0
+[PASS] root_dirs_expected :: rootDirs=app/,data/,logs/,models/,plugins/,runtime/
+[PASS] root_files_count_9 :: rootFiles=9
+[PASS] root_files_expected_set :: missing= nonAscii=使用说明.txt
+configBOM = True ; configBytes = 1818
+configValues = modelDir=[] autoLoad=[] vkDevices=[] visionModel=[] visionMmproj=[] port=[8099] contextSize=[16384]
+[PASS] config_keys_empty :: nonEmpty=
+[PASS] config_no_local_path :: hasLocalPath=False
+[PASS] config_bom_utf8 :: bom=True
+[PASS] config_port_and_ctx :: port=8099 contextSize=16384
+package = app.mjs APP_VERSION=1.13.3 / package.json=1.13.3 / localai-tui VER=2.0.0
+[PASS] version_app_mjs_1_13_3 :: APP_VERSION=1.13.3
+[PASS] version_package_json_1_13_3 :: version=1.13.3
+[PASS] version_tui_2_0_0 :: VER=2.0.0
+README = repo 18213B/B3DE5E08..320BFD9B == zip 18213B/B3DE5E08..320BFD9B
+[PASS] readme_hash_matches_repo :: repo=B3DE5E08D45B772A018A41AA12DE71E115A1117164CFA3ACDAF80826320BFD9B zip=B3DE5E08D45B772A018A41AA12DE71E115A1117164CFA3ACDAF80826320BFD9B
+[PASS] readme_hash_matches_baseline :: repo=B3DE5E08D45B772A018A41AA12DE71E115A1117164CFA3ACDAF80826320BFD9B
+licenses = app/LICENSE, app/NOTICE, app/THIRD_PARTY_NOTICES.md (3/3)
+[PASS] licenses_3_of_3 :: app/LICENSE,app/NOTICE,app/THIRD_PARTY_NOTICES.md
+[PASS] licenses_match_repo_hashes :: matched=3/3
+reviewProgress = app/review-progress.mjs 2247B / sha256 12B141EE8BD96CEBF4D6A54EA616651CA071C7266DD1FEDE3B4F1BB3FB7B25B5
+[PASS] review_progress_present_same_hash :: zip=12B141EE8BD96CEBF4D6A54EA616651CA071C7266DD1FEDE3B4F1BB3FB7B25B5 source=12B141EE8BD96CEBF4D6A54EA616651CA071C7266DD1FEDE3B4F1BB3FB7B25B5 bytes=2247
+fonts = woff2 5680B / OFL.txt 5701B
+[PASS] fonts_sizes_and_hash :: woff2=5680 OFL=5701
+exe = QingYaoTP AILauncher.exe 64000B / DebugTool.exe 42496B / localai.ico 31308B
+[PASS] exes_present :: exe=64000 debug=42496
+hashes = 29/29 SAME
+[PASS] source_zip_hashes_all_same :: 29/29
+[PASS] zip_size_about_128MB :: 128009063 B / 122.08 MB
+
+RESULT: ALL PASS (32 checks passed, 0 failed)
+

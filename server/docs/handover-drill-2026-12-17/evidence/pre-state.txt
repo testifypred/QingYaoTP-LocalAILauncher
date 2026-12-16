@@ -1,0 +1,100 @@
+﻿== time ==
+2026-12-17T00:04:12.6298982+08:00
+== ports ==
+all free
+== git status ==
+?? dsh-cost-recorder/
+?? server/docs/probe-full-2026-11-27-v1112/isolate/measure-header-16k.txt
+?? server/docs/probe-full-2026-11-27-v1112/isolate/measure-header-8k.txt
+?? server/docs/probe-full-2026-11-27-v1112/isolate/measure-recent2.txt
+?? server/docs/probe-full-2026-11-27-v1112/measure-header-16k.json
+?? server/docs/probe-full-2026-11-27-v1112/measure-header-8k.json
+?? server/docs/probe-full-2026-11-27-v1112/measure-header.json
+?? server/docs/probe-full-2026-11-27-v1112/measure-header.mjs
+?? server/docs/probe-full-2026-11-27-v1112/measure-recent.json
+?? server/docs/probe-full-2026-11-27-v1112/measure-recent.mjs
+?? server/docs/probe-full-2026-11-27-v1112/measure-recent2.mjs
+?? server/docs/probe-full-2026-11-27-v1112/measure-save.mjs
+?? server/docs/ui-redesign/dev8399.err.txt
+?? server/docs/ui-redesign/dev8399.out.txt
+?? server/docs/ui-redesign/diag-menu.mjs
+?? server/docs/ui-redesign/diag-menu2.mjs
+?? server/docs/ui-redesign/diag-send.mjs
+?? server/docs/ui-redesign/diag2.mjs
+?? server/docs/ui-redesign/diag3.mjs
+?? server/docs/ui-redesign/diag4.mjs
+?? server/docs/ui-redesign/diag5.mjs
+== git HEAD ==
+632a9d49a5241db1c2a56fefb1dbb27258181e29
+== release zip ==
+
+
+Algorithm : SHA256
+Hash      : 712435B906CCB89425B8F3249C09DDB2C85E27C86BB6703F7429A7D6723F7999
+Path      : D:\LocalModels\dist\QingYaoTP-AILauncher-v1.13.3.zip
+
+
+
+
+
+Length        : 128009064
+LastWriteTime : 2026/11/29 19:17:31
+
+
+
+== dist dir stats ==
+files=3475
+bytes=29206946005
+== data ==
+loud-review.json | 173 | 2026-11-29T18:56:51.5997811+08:00 | D7E404ECCFE840B4801C9EAC0CCE72D3EB79793AC7A15C48474E416A28D70CB8
+== workspace/code ==
+code-135301-1.txt | 251 | 2026-11-29T18:26:31.7503704+08:00 | FD0F7DCBB1F5A121344D56677B49CD93D329598D552C5074041BA961515F408D
+python-115523-1.py | 3194 | 2026-11-29T10:30:51.5724024+08:00 | 8561C6017DA6C54987E59AE904167E37B29126977064442E98306BEE74F990B1
+python-210407-1.py | 350 | 2026-11-29T10:44:38.4320107+08:00 | 690BC389B111560B4519B3BF4D751EEE1184DE1432727916BDC83A83022A91AF
+tracker-demo.js | 531 | 2026-11-29T10:32:33.4979890+08:00 | 5A293CA858D3410957A20182CD3B3E825EA69C51FB63B7D11CCA8526E941CF8B
+== server.pid ==
+
+
+Length        : 5
+LastWriteTime : 2026/12/2 23:52:46
+
+
+
+37232
+== watchdog docs dir ==
+
+Mode   Name                         Length LastWriteTime      
+----   ----                         ------ -------------      
+-a---- contract.md                    8093 2026/11/22 20:50:09
+-a---- drive-full-v111.ps1            3773 2026/11/22 22:15:12
+-a---- manual-62line-retry.log         676 2026/11/22 21:35:30
+-a---- manual-reviews.log             1760 2026/11/22 21:28:58
+-a---- probe-code-review-stream.log   9296 2026/11/22 21:22:01
+-a---- probe-review-watchdog.log      7957 2026/11/22 21:20:11
+-a---- README.md                      6495 2026/11/22 21:45:07
+-a---- rerun-red-probes.ps1           2701 2026/11/22 22:37:58
+-a---- root-cause.md                  5581 2026/11/22 21:33:30
+-a---- run-manual-one.ps1             1808 2026/11/22 21:33:12
+-a---- run-manual-reviews.ps1         2163 2026/11/22 21:24:24
+-a---- run-probe-with-edge.ps1        2623 2026/11/22 21:18:43
+-a---- run-release-smoke.ps1          2815 2026/11/22 22:52:50
+-a---- run-ui-batch.ps1               2475 2026/11/22 21:21:10
+-a---- sync-and-restart.ps1           3120 2026/11/22 20:58:12
+-a---- ui-batch.log                   3632 2026/11/22 21:22:40
+-a---- ui-review-once.mjs             4268 2026/11/22 21:24:14
+-a---- _bump-version.mjs              1131 2026/11/22 22:02:31
+
+
+== watchdog repo docs ==
+
+Name                                 LastWriteTime      
+----                                 -------------      
+feature-launcher-watchdog-2026-11-24 2026/11/24 23:49:51
+feature-review-watchdog-2026-11-22   2026/11/29 19:23:48
+handover-2026-11-22-night.md         2026/11/23 23:43:27
+handover-2026-11-23.md               2026/11/23 23:44:19
+handover-2026-11-24.md               2026/11/24 23:50:27
+handover-2026-11-25-partial.md       2026/11/25 23:41:36
+handover-2026-11-27.md               2026/11/27 23:39:58
+
+
