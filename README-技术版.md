@@ -4,6 +4,8 @@
 
 > 一台 Windows 机器上的**纯本地 AI 工作台**：模型跑在本机（llama.cpp），界面是本地网页，数据不出门，能离线用、能改、能扩。
 > QingYaoTP = QingYaoTestifypred；图标是**不定积分 ∫ + AI**。
+>
+> **口径更新（2026-12-03）**：截至 v1.13.3，仓库有 **96 个** `probe-*.mjs`、全量 **75 条 / 1,666 断言**（74 PASS + 1 环境红）。下文若出现 91/70/1,524，是 v1.11.x 历史口径。
 
 ---
 
@@ -124,7 +126,7 @@
 
 - **启动器进程级看门狗**（`server/launcher/Launcher.cs`）：每 5s 探 `/health`（3s 超时），连续 90s 无响应（Vulkan 原生层彻底卡死：事件循环不转、接口全超时、CPU 持续涨）→ 强杀 node → 自动重启 → 等就绪（≤120s）→ 托盘提示 + 内嵌界面自动重载。
 - 安全边界：用户主动停服务（退出码 0）不会被拉起；启动/重启有宽限期；与崩溃守护互斥（`Restarting` + `RestartGate` + sender 引用比较）；30 分钟内最多 5 次，超出暂停 10 分钟；`LOCALAI_WATCHDOG=0` 可关闭，`LOCALAI_WATCHDOG_INTERVAL_MS/_TIMEOUT_MS/_STALL_MS` 可调。
-- 验证：独立验证装置（挂起 node 模拟原生层卡死）24/24；`LOCALAI_WATCHDOG=0` 15/15；默认参数 75s 健康长观察 13/13；发布包实例 `probe-review-watchdog` 56/56。全量口径仍 91 探针 / 70 条 / 1,524 断言。
+- 验证：独立验证装置（挂起 node 模拟原生层卡死）24/24；`LOCALAI_WATCHDOG=0` 15/15；默认参数 75s 健康长观察 13/13；发布包实例 `probe-review-watchdog` 56/56。当时全量口径 91 探针 / 70 条 / 1,524 断言（v1.11.x 历史；当前 96/75/1,666）。
 - 发行包首次随 `app\` 带 `LICENSE` / `NOTICE` / `THIRD_PARTY_NOTICES.md`（Apache-2.0 + 第三方许可清单）。
 
 ### v1.11.0：体验与稳定性（2026-11-22）
@@ -237,8 +239,8 @@ workspace\                 会话、代码工作区、RAG 索引等用户数据
 ## 文档与版本
 
 - 版本号只有一处来源：`server\app.mjs` 的 `APP_VERSION`（`package.json` 必须一致，探针会对账）。
-- 现状与下一步：`交接文档.md`；时间流水与设计取舍：`DeveloperRealtimeLog.md`；技术专题：`technique\`。
-- 回归靠 **91 个探针**（`server\probe-*.mjs`），全量驱动 `server\docs\run-full.ps1`（**70 条** / 断言口径 **1524**）——**真回归仍靠这套本地探针**；GitHub 上的 CI 只做确定性检查（语法 / 版本 / 仓库卫生 / README），不跑模型。
+- 接手入口与现状：`交接指南.md` / `交接文档.md`；时间流水与设计取舍：`DeveloperRealtimeLog.md`；技术专题：`technique\`。
+- 回归靠 **96 个探针**（`server\probe-*.mjs`），全量驱动 `server\docs\run-full.ps1`（**75 条** / 断言口径 **1,666**）——**真回归仍靠这套本地探针**；GitHub 上的 CI 只做确定性检查（语法 / 版本 / 仓库卫生 / README），不跑模型。
 ## 许可证（Apache-2.0）
 
 - 本项目采用 **Apache License 2.0**（根目录 [LICENSE](LICENSE)）；版权 **Copyright 2026 QingyaoTestifypred（卿峣Testifypred）**。

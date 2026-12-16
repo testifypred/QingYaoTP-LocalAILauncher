@@ -4404,4 +4404,80 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 - **发布**：commit `9310e1a` + annotated tag `v1.13.1`（`9573cdd`）→ push → CI success → **GitHub Release 已发布**：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.1
   - 主包 digest `sha256:35fab702…84de9`、视觉包 `sha256:d7924534…a11d3`（均与本地一致）。
   - 冒烟额外验证：包内 `app\review-memory.mjs` 存在（4,986B 同哈希）且包内实例 `GET /api/code/review/memory` = 200（漏打包清单事故确认修复）。
+---
 
+## 第九十七节（2026-12-01）交接与冻结：项目移交给下一个会话
+
+> 状态记录，本身不改任何代码。用户 2026-11-29 明确「不想做了」，此后确认走交接路线。
+
+### 一、决定
+
+- 项目**冻结在 v1.13.3**（审查 2.0 五项目标 ①轨迹+回放+导出 ②证据链 ③审查记忆 ④保存即审 ⑤多文件追踪 全部交付）；
+- 不再自动加功能、不自动打包发版、不自动跑全量回归（用户对成本敏感）；
+- 是否继续（v1.13.4 可分享审查报告 / 首装 modelDir 引导）由用户明确点名后再做。
+
+### 二、本次写的交接文档（只写文档）
+
+- `交接指南.md`（新）：接手第一入口，30 分钟上手 + 改代码/验收/发版/坑/资产清单；
+- `server/docs/交接词-2026-12-01.md`（新）：**粘给下一个对话的交接词**（整段可用）；
+- `新会话启动词.md`：顶部加 2026-12-01 交接块 + 指向交接词；
+- `交接文档.md`：顶部加「交接状态（2026-12-01）」小节；
+- `technique/README.md`：入口指向交接指南，探针数 57 → 96。
+
+### 三、交接时的现状（可复核）
+
+- 版本 1.13.3；Git main = aed450d；tag v1.13.0~v1.13.3；4 个 Release 附件 digest 与本地一致；
+- 验收基线：96 探针 / 75 条用例 / 1,666 断言（74 PASS + 1 环境红 ui-web 百度反爬 = 有效 75/75）；发布包冒烟 244/244；
+- 最近包：dist\QingYaoTP-AILauncher-v1.13.3.zip = 128,009,064 B / 3,958 条目 / SHA256 712435B9…F7999；
+- 仓库有 20 个未跟踪历史调试文件（可删）；模型在本机 D:\LocalModels（约 27 GB，不入库）；
+- 上一任发版用的 PAT 需轮换/吊销；云端复审配置里可能残留探针假地址（data/cloud-review.json，可删）。
+
+### 四、遗留与风险
+
+1. 首装 modelDir 为空（设计），新用户第一坑；
+2. 探针测试云复审会写真实 data/cloud-review.json，中途打断留假地址；
+3. 无 CI，探针即验收，全量约 25–28 分钟；
+4. v1.13.4（可分享审查报告）未开工，ROADMAP 有规划。
+
+## 第九十八节（2026-12-15）交接文档刷新：以当前仓库真实状态为准
+
+> 只改文档；未改业务源码、未动 data/、未跑探针/模型、未打包、未 commit/push、未发版。
+
+### 一、做了什么
+
+1. `交接指南.md`：交接时点加「2026-12-15 文档刷新」；未跟踪 23 → 27（20 调试 + 3 交接文档 + 3 个 tmp-*.mjs + dsh-cost-recorder/）；dist 模型副本 27.6 → 27.3 GB（实测 27.34 GiB）；新增第 7 节坑 12（8099 被 dist\LocalAI 旧 v1.0.0 实例占用）；日志节数 97 → 98；资产清单未入库项更新。
+2. `server/docs/交接词-2026-12-01.md`：标题/修订注改为 2026-12-15 刷新；阅读清单 97 → 98 节并加入第 98 节；状态改为截至 2026-12-15（无新提交、7 M + 27 ??、8099 旧 v1.0.0）；未跟踪 23 → 27；硬约束加「构建会清空 dist，演练用 -OutDir」；开场白加「先看 2026-12-15 当前状态」。
+3. `新会话启动词.md`：顶部新增「当前状态（2026-12-15）」块（版本/基线/发布包/工作树/服务/风险/下一步）；入口行说明「顶部是当前状态，往下为历史」。
+4. `交接文档.md`：顶部新增「交接状态（2026-12-15，文档刷新）」节（当前版本、已完成、本轮只改文档、工作树 34 项分类、验收基线、发布包、服务现状、未决事项、风险、下一步）。
+5. `DeveloperRealtimeLog.md`：追加本节（第九十八节）；`technique/README.md` 日志节数 97 → 98（约 4,500 行）。
+6. 仓库外备份：`D:\LocalModels-docs-backup-2026-12-15\`（改前 6 份：5 个交接文档 + technique/README）。
+
+### 二、验证（2026-12-15，只读；本轮未跑探针/模型）
+
+- Git：`HEAD = aed450d`、分支 `main`，`git log` 最新仍是 2026-11-29 的 `aed450d`；`git tag` = 13；`git status --porcelain` = 34 项 = 7 M + 27 ??（7 个 M 全为 .md）。
+- 版本：`server/app.mjs` 的 `APP_VERSION = "1.13.3"`。
+- 探针：`server\probe-*.mjs` = 96；`run-full.ps1` 的 `$probes` = 75 条（唯一 75）；`technique\09-探针清单.md` = 75 行、断言合计 1,666（2 行无断言）。
+- 发布包：`dist\QingYaoTP-AILauncher-v1.13.3.zip` = 128,009,064 B，SHA256 = `712435B906CCB89425B8F3249C09DDB2C85E27C86BB6703F7429A7D6723F7999`。
+- 大小：仓库根 5 个 gguf 共 28,017,262,848 B（26.09 GiB）；`dist\QingYaoTP AILauncher` 4,242 文件 / 29,352,678,368 B（27.34 GiB，6 个 gguf 26.95 GiB，771 个 data 文件）。
+- 服务：8099 在听（PID 25976，`dist\LocalAI\runtime\node.exe dist\LocalAI\app\app.mjs`）；`/api/version` = version 1.0.0 / buildSource mtime / builtAt 2026-11-01T08:31:45.425Z / dir `D:\LocalModels\dist\LocalAI\app` / pid 25976 / port 8099 → 旧实例，不是 v1.13.3；父进程 `启动本地AI.exe`（PID 25188）。
+- 密钥：`data/cloud-review.json` 与 `dist\QingYaoTP AILauncher\data\cloud-review.json` 均存在；`apiKey` 以 `sk-` 开头、长度 35（未打印、未修改）。
+- 其他未跟踪：`tmp-analyze-zstd.mjs`、`tmp-list-sessions.mjs`、`tmp-tail-session.mjs`（2026-12-15）；`dsh-cost-recorder/`（2026-12-07，DSH 侧插件）。
+- 文档行数（本次改后）：交接指南 237、交接文档 369、新会话启动词 370、交接词 65、technique/09 121、technique/README 25；本日志 4,442 → 4,484 行；行尾：日志 CRLF，其余交接 md 为 LF。
+
+### 三、注意
+
+1. 8099 被 `dist\LocalAI\` 旧 v1.0.0 占用；跑探针/源码前先停旧实例，核对 `/api/version` 的 `version`/`dir`/`pid`。
+2. `dist\QingYaoTP AILauncher` 是活安装（27.34 GiB），build 会清空；演练用 `-OutDir` 到临时目录。
+3. 工作树 7 M + 27 ?? 仍未提交；3 份交接文档仍是未跟踪；不要 `git clean -fd`。
+4. 2026-12-03/12-05 的文档修订在本轮之前已存在（同一批 7 个 M）；本轮在其上叠加 12-15 刷新。
+
+### 四、状态
+
+- 仅文档更新：5 个交接文档 + technique/README（见「一」）。
+- 未决：文档提交/清理、真实 Key 删除+轮换、`dsh-cost-recorder/` 去留、`runtime/` 补 .gitignore、v1.13.4 / 首装 modelDir 引导、探针数据隔离；详见 `交接文档.md` 2026-12-15 节与 `交接指南.md` 第 8/11 节。
+
+### 五、补记（2026-12-15，8099 现状更正）
+
+- `/api/version` 复核：8099 现运行 `dist\QingYaoTP AILauncher\` 的 **v1.13.3**（version=1.13.3、dir=`D:\LocalModels\dist\QingYaoTP AILauncher\app`、pid 18884）；`/api/state` 的 `loaded = qwen3-5-4B-Q4_K_M.gguf`。
+- 旧 `dist\LocalAI\` 的 v1.0.0（`启动本地AI.exe`）已停止、不再占用 8099；旧目录仍在，误启动会抢占 8099（坑保留，见 `交接指南.md` 第 7 节第 12 条）。
+- 根目录 `tmp-*.mjs` 是用户临时脚本，稍后自删，已从待办中移除；补记复核时 5 个（新增 `tmp-last-assistant.mjs`、`tmp-wait-turn.mjs`），工作树 **36 项 = 7 M + 29 ??**（2026-12-15 00:18）。
