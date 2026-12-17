@@ -4516,3 +4516,26 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 - 2026-12-17 00:01 复核时 8099 已空闲（原 dist 实例 pid 18884 不在）；`dist\LocalAI\` 旧 v1.0.0 目录仍在。
 - 演练只重跑发布包冒烟 7 项 244/244；全量 96 探针 / 75 条 / 1,666 断言仍是 2026-11-29 基线，本轮未重跑。
 - 代码/版本零改动：`server/app.mjs`、`server/app.html`、`server/package.json` 相对 `aed450d` 未变，仍 v1.13.3。
+## 第一百节（2026-12-17 晚）v1.13.4：首装 modelDir 引导
+
+> 工作树实现 + 本地提交 `eb2df94`；未打包、未发版、未 push、全量未重跑。
+
+### 一、做了什么
+
+1. 版本：bump 1.13.4（5 文件 7 处：`server/app.mjs`、`server/package.json`、`server/localai.mjs`、`server/localai-tui.mjs`、`server/probe-tui-tools.mjs` 3 处）。
+2. 后端（`server/app.mjs`）：新增 `GET/POST /api/model-dir`、`/api/sysinfo.modelDirInfo`；辅助函数 `readModelDirMeta` / `inspectModelDirectory` / `detectModelDirCandidates` / `buildModelDirInfo` / `mirrorStateFilesToDir`；校验绝对路径 / 存在 / 是目录 / 控制字符；用 `updateConfigFile` 写 `modelDir=`（`reset:true` 写空、`dryRun` 不写盘）；`/api/onboarding` POST 走 `writeOnboardingState`，首启完成时同步到待生效新目录；切换目录时把 onboarding / discovery 带到新目录（目标已有不覆盖，不搬移模型文件）。
+3. 前端（`server/app.html`）：首启「准备模型」顶部新增模型目录卡片（`#frMdSection`，`modelDir` 为空/待重启时显示）；模型目录弹窗（`#modelDirModal`：当前目录、检测到含 `.gguf` 的目录一键使用、手填绝对路径、恢复默认、保存状态）；设置 → 工具新增「模型目录」字段（`#setModelDirInfo` / `#setModelDirOpen`）；JS `frRenderModelDir` / `openModelDirModal` / `mdApplyDir` / `mdResetDefault` / `loadModelDirSetting`。
+4. 新探针 `server/probe-model-dir.mjs`（37 断言：API 27 + UI 10；有 CDP 才跑 UI），登记 `server/docs/run-full.ps1`（全量 75 → 76 条）；未新增业务 `server/*.mjs` 模块，无需改 `build-portable.ps1` 清单。
+5. 文档：更新 `新会话启动词.md`、`交接文档.md`、`交接指南.md`、`server/docs/交接词-2026-12-01.md`、`technique/09-探针清单.md`、`technique/README.md` 并追加本节。
+
+### 二、验证（2026-12-17 晚）
+
+- 源码模式（8099，无 `config.ini`）：`probe-model-dir` **37/37**（API 27 + UI 10，Edge CDP）；`probe-version` **14/14**（pkg/app 1.13.4）；`probe-ui-debug` **33/33**；`probe-settings-tools` **9/9**。
+- 可写 `config.ini` 的临时实例（临时根 + junction `server` + 临时 `config.ini`，PORT=8097、临时 `MODEL_DIR`，跑完删除）：`probe-model-dir` API **26/26**（0 模型实例少 1 条候选断言）；保存 `saved=true` / `pending=true` / config 回读、reset 恢复、onboarding 与 discovery 状态镜像均验证通过。临时根、端口与进程已清理。
+- 环境异常：当前 Node 24.19.0 下 `probe-firstrun` 22/22 断言打印完后进程以 `Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), src\win\async.c:94` 退出（非零退出码）；`probe-tui-tools` 51/52，唯一失败为 `--plain` 子进程同一断言崩溃；把 `process.exit(...)` 改为 `process.exitCode=...` 后 `probe-firstrun` 正常 exit 0，疑似环境 / Node 退出竞态，未改探针文件，待复核。全量 75 条未重跑。
+
+### 三、状态 / 下一步
+
+- Git：本地提交 `eb2df94`（8 files，+645/−13）；`origin/main` 仍 `aed450d`，未 push。
+- 发布包：仍是 v1.13.3 zip 128,009,064 B / SHA256 `712435B9…F7999`；v1.13.4 未打包 / 未发版；dist 活安装未动。
+- 待用户：确认 `-OutDir` build → zip 自检 → 7 项冒烟 / 全量；更新 README 与 Release；Key / PAT 轮换；20 个调试文件与 `dsh-cost-recorder/` 去留；`probe-firstrun` / `probe-tui-tools` 退出断言复核。
