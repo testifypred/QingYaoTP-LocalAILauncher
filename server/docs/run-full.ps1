@@ -1,4 +1,4 @@
-﻿
+
 $base='http://127.0.0.1:8099'
 $cdp='http://127.0.0.1:9333'
 $out = if ($env:FULL_PROBE_OUT) { $env:FULL_PROBE_OUT } else { $PSScriptRoot }
@@ -205,7 +205,9 @@ $probes=@(
   @{n='probe-ui-vision'; a=@($cdp,$base,$shots); t=240},
   # 视觉增强包：纯 API 探针（自带临时服务 8199 + 临时 MODEL_DIR / LOCALAI_LLAMA_DIR / LOCALAI_VISION_PACK_DIR）
   @{n='probe-vision-pack'; a=@($base); t=240},
-  @{n='probe-vision-api'; a=@($base); t=420}
+  @{n='probe-vision-api'; a=@($base); t=420},
+  # 2026-12-17（v1.13.4）：首装模型目录（modelDir）引导（API + 有 config.ini 的实例 + UI）
+  @{n='probe-model-dir'; a=@($base,$cdp); t=180}
 )
 "# full suite $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  ($($probes.Count) probes)" | Out-File -Encoding utf8 $summary
 "# 预加载 $M" | Out-File -Append -Encoding utf8 $summary

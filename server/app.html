@@ -1134,6 +1134,13 @@ body.hasBg::before{content:'';position:fixed;inset:0;background:var(--scrim,radi
 .frTab.sel{border-color:var(--accent);color:var(--accent)}
 .frBar{height:9px;border-radius:99px;background:var(--line-2);overflow:hidden;margin:6px 0 4px}
 .frBar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+.mdCands{display:flex;flex-direction:column;gap:6px}
+.mdCand{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel-2)}
+.mdCand .mdDir{flex:1;min-width:0;font-family:var(--mono);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.mdCand .mdMeta{flex:none;color:var(--dim);font-size:11px;font-family:var(--mono);white-space:nowrap}
+.mdCur{font-family:var(--mono);font-size:11.5px;word-break:break-all;color:var(--text)}
+#mdInput{flex:1;min-width:200px;padding:6px 9px;border-radius:5px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font:12px var(--mono);outline:none;box-sizing:border-box}
+#mdInput:focus{border-color:var(--cyan)}
 
 /* 会话历史版本面板 */
 .snapBody{overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:7px;min-height:0;flex:1}
@@ -1870,6 +1877,16 @@ header::before{display:none!important}
       <button id="firstClose" class="ghost" title="稍后再说">✕</button>
     </div>
     <div class="firstBody">
+      <div class="frSection" id="frMdSection" hidden>
+        <div class="frTitle">模型目录（首次设置）</div>
+        <div class="frBox" id="frMdBox">
+          <div id="frMdText" style="font-size:12px;color:var(--text-2);line-height:1.55"></div>
+          <div class="frApplyRow">
+            <button id="frMdPick" class="primary" type="button">选择模型目录…</button>
+            <span id="frMdState" class="hintText"></span>
+          </div>
+        </div>
+      </div>
       <div class="frSection">
         <div class="frTitle">⓪ 自动检查用户配置</div>
         <div id="frSysBox" class="frBox"><div class="hintText">检测中…</div></div>
@@ -1889,6 +1906,42 @@ header::before{display:none!important}
       <span class="spacer"></span>
       <button id="firstSkip" class="ghost">稍后再说</button>
       <button id="firstDone" class="primary">完成，进入应用</button>
+    </div>
+  </div>
+</div>
+
+<div id="modelDirModal" class="modal" hidden>
+  <div class="modalBox" style="width:min(760px,94vw)">
+    <div class="modalHead">
+      <b>模型目录</b>
+      <span class="spacer"></span>
+      <span id="mdStatus" class="hintText"></span>
+      <button id="mdClose" class="ghost" title="关闭">✕</button>
+    </div>
+    <div class="settingsBody">
+      <div class="field">
+        <span class="lbl">当前生效目录</span>
+        <em id="mdCurrent" class="mdCur">—</em>
+        <em>模型、下载缓存、workspace 会话与数据都放在模型目录下；新解压的便携包默认用 &lt;安装目录&gt;\models。</em>
+      </div>
+      <div class="field">
+        <span class="lbl">检测到含模型的目录</span>
+        <div id="mdCandidates" class="mdCands"><span class="hintText">正在读取…</span></div>
+        <em>点「使用此目录」即可选用已有模型文件夹（不会移动或删除原文件）。</em>
+      </div>
+      <div class="field">
+        <span class="lbl">手动指定目录</span>
+        <div class="exportRow">
+          <input id="mdInput" type="text" spellcheck="false" placeholder="绝对路径，例如 D:\LocalModels" style="flex:1;min-width:200px">
+          <button id="mdApply" class="primary" type="button">使用此目录</button>
+        </div>
+        <span id="mdNote" class="hintText"></span>
+      </div>
+    </div>
+    <div class="modalFoot">
+      <span class="hintText">保存后写入 config.ini，重启 QingYaoTP AILauncher 后生效；不会移动旧目录里的文件。</span>
+      <button id="mdReset" class="ghost" type="button">恢复默认目录</button>
+      <button id="mdDone" class="ghost" type="button">关闭</button>
     </div>
   </div>
 </div>
@@ -2378,6 +2431,14 @@ header::before{display:none!important}
           <span class="hintText">扫描常见目录，把已有的 .gguf 收进模型库</span>
         </div>
         <em>扫描全程只读，不改动任何文件；收录时才建硬链接。</em>
+      </div>
+      <div class="field">
+        <span class="lbl">模型目录</span>
+        <div class="exportRow">
+          <span id="setModelDirInfo" class="hintText" style="flex:1;min-width:0;word-break:break-all">—</span>
+          <button id="setModelDirOpen" class="ghost" type="button">更改模型目录…</button>
+        </div>
+        <em>模型文件、下载、workspace 会话与数据都在这个目录（默认 &lt;安装目录&gt;\models）。修改写进 config.ini，重启 QingYaoTP AILauncher 后生效；不会自动搬移旧目录里的文件。</em>
       </div>
       <div class="field">
         <span class="lbl">文档检索</span>
@@ -9804,6 +9865,7 @@ async function frLoadSys() {
       '<div class="frApplyRow"><button id="frApply" class="primary" type="button">按建议配置并应用</button><span class="hintText" id="frApplyNote">写 config.ini（下次启动生效）；模型已在本地会立即按建议上下文加载</span></div>';
     const btn = frEl('frApply');
     if (btn) btn.onclick = frApply;
+    frRenderModelDir(s.modelDirInfo);
   } catch (e) {
     box.innerHTML = '<div class="hintText">检测失败：' + e.message + '</div>';
   }
@@ -9832,6 +9894,175 @@ function firstRunClose(done) {
     refresh();
   }
 }
+
+let mdInfo = null;
+
+function mdNoteSet(text, kind) {
+  const el = $('mdNote');
+  if (!el) return;
+  el.textContent = text || '';
+  el.style.color = kind === 'err' ? 'var(--err)' : kind === 'warn' ? 'var(--warn)' : kind === 'ok' ? 'var(--ok)' : '';
+}
+
+function frRenderModelDir(md) {
+  const sec = frEl('frMdSection');
+  if (!sec) return;
+  if (!md || (!md.isDefault && !md.pending)) { sec.hidden = true; return; }
+  sec.hidden = false;
+  const txt = frEl('frMdText'), state = frEl('frMdState'), btn = frEl('frMdPick');
+  if (md.pending) {
+    txt.innerHTML = '已保存模型目录 <code>' + escapeHtml(md.configured) + '</code>，<b>重启 QingYaoTP AILauncher 后生效</b>；当前进程仍用 <code>' + escapeHtml(md.modelDir) + '</code>。';
+    if (state) state.textContent = '已保存，重启后生效';
+    if (btn) btn.textContent = '修改模型目录…';
+  } else if (md.configWritable) {
+    txt.innerHTML = '当前还没设置 <code>modelDir</code>，默认用 <code>' + escapeHtml(md.modelDir) + '</code>' + (Number(md.modelCount) > 0 ? '（里面已有 ' + Number(md.modelCount) + ' 个模型）' : '') + '。如果你的 <b>.gguf</b> 在别的文件夹，点右边直接指过去，不用搬文件。';
+    if (state) state.textContent = '';
+    if (btn) btn.textContent = '选择模型目录…';
+  } else {
+    txt.innerHTML = '当前用默认目录 <code>' + escapeHtml(md.modelDir) + '</code>（开发目录没有 config.ini，不写盘；可用环境变量 MODEL_DIR 指定）。';
+    if (state) state.textContent = '开发模式：不写 config.ini';
+    if (btn) btn.textContent = '查看模型目录…';
+  }
+}
+
+function mdRenderCandidates(cands, currentDir) {
+  const box = $('mdCandidates');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!cands.length) {
+    const d = document.createElement('div');
+    d.className = 'dscEmpty';
+    d.textContent = '没有在常见位置检测到含 .gguf 的目录；可以在下面手动填绝对路径。';
+    box.appendChild(d);
+    return;
+  }
+  const cur = String(currentDir || '').toLowerCase();
+  for (const c of cands) {
+    const row = document.createElement('div');
+    row.className = 'mdCand';
+    const dir = document.createElement('span');
+    dir.className = 'mdDir';
+    dir.textContent = c.dir;
+    dir.title = c.dir;
+    const same = String(c.dir).toLowerCase() === cur;
+    const meta = document.createElement('span');
+    meta.className = 'mdMeta';
+    meta.textContent = c.modelCount + ' 个 .gguf' + (c.sizeGB ? ' · ' + c.sizeGB + 'GB' : '') + (same ? ' · 当前' : '');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ghost mdUseBtn';
+    btn.textContent = same ? '当前使用' : '使用此目录';
+    btn.disabled = same;
+    btn.dataset.dir = c.dir;
+    btn.onclick = () => mdApplyDir(c.dir);
+    row.append(dir, meta, btn);
+    box.appendChild(row);
+  }
+}
+
+async function openModelDirModal() {
+  const modal = $('modelDirModal');
+  if (!modal) return;
+  modal.hidden = false;
+  mdNoteSet('正在读取模型目录信息…');
+  $('mdCandidates').innerHTML = '';
+  try {
+    const info = await apiJson('/api/model-dir');
+    mdInfo = info;
+    $('mdCurrent').textContent = info.modelDir || '';
+    $('mdStatus').textContent = info.isDefault
+      ? 'config.ini 的 modelDir 为空，当前使用默认目录'
+      : (info.pending ? ('config.ini 已设为 ' + info.configured + '，重启后生效') : ('config.ini 的 modelDir = ' + info.configured));
+    $('mdInput').value = info.pending && info.configured ? info.configured : '';
+    mdRenderCandidates(info.candidates || [], info.modelDir);
+    if (info.configWritable) mdNoteSet('保存后写入 config.ini，重启 QingYaoTP AILauncher 后生效；不会移动或删除模型文件。');
+    else mdNoteSet('当前目录没有 config.ini（开发模式）：保存只校验，不写盘。', 'warn');
+  } catch (e) {
+    mdNoteSet('读取失败：' + e.message, 'err');
+  }
+}
+
+async function mdApplyDir(dir) {
+  const d = String(dir || '').trim();
+  if (!d) { mdNoteSet('请填写模型目录的绝对路径，例如 D:/LocalModels', 'warn'); return; }
+  const btn = $('mdApply');
+  if (btn) btn.disabled = true;
+  mdNoteSet('正在保存…');
+  try {
+    const r = await apiJson('/api/model-dir', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ dir: d }),
+    });
+    mdNoteSet((r.note || (r.saved ? '已保存' : '未写盘')) + (r.warning ? '（' + r.warning + '）' : ''), (r.saved && !r.warning) ? 'ok' : 'warn');
+    if (r.saved) {
+      mdInfo = Object.assign({}, mdInfo, { configured: r.dir, configuredAbs: r.dir, isDefault: false, pending: true });
+      $('mdStatus').textContent = 'config.ini 已设为 ' + r.dir + '，重启后生效';
+      const frTxt = $('frMdText'), frState = $('frMdState');
+      if (frTxt) frTxt.textContent = '已保存模型目录：' + r.dir + '，重启 QingYaoTP AILauncher 后生效（当前进程仍用 ' + ((mdInfo && mdInfo.modelDir) || '原目录') + '）。';
+      if (frState) frState.textContent = '已保存，重启后生效';
+      showToast('模型目录已保存：' + r.dir + '（重启后生效）', 'ok', 6000);
+      loadModelDirSetting().catch(() => {});
+    } else {
+      showToast(r.note || '未写盘', 'warn', 6000);
+    }
+  } catch (e) {
+    mdNoteSet('保存失败：' + e.message, 'err');
+    showToast('模型目录保存失败：' + e.message, 'err', 6000);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function mdResetDefault() {
+  const btn = $('mdReset');
+  if (btn) btn.disabled = true;
+  mdNoteSet('正在恢复默认…');
+  try {
+    const r = await apiJson('/api/model-dir', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ reset: true }),
+    });
+    mdNoteSet(r.note || (r.saved ? '已恢复默认' : '未写盘'), r.saved ? 'ok' : 'warn');
+    if (r.saved) {
+      $('mdStatus').textContent = '已恢复默认模型目录（modelDir 留空），重启后生效';
+      const frTxt = $('frMdText'), frState = $('frMdState');
+      if (frTxt) frTxt.textContent = '已恢复默认模型目录（modelDir 留空），重启 QingYaoTP AILauncher 后生效。';
+      if (frState) frState.textContent = '已恢复默认，重启后生效';
+      showToast('已恢复默认模型目录（重启后生效）', 'ok', 5000);
+      loadModelDirSetting().catch(() => {});
+    }
+  } catch (e) {
+    mdNoteSet('恢复失败：' + e.message, 'err');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function closeModelDirModal() {
+  const m = $('modelDirModal');
+  if (m) m.hidden = true;
+}
+
+async function loadModelDirSetting() {
+  const el = $('setModelDirInfo');
+  if (!el) return;
+  try {
+    const info = await apiJson('/api/model-dir');
+    el.textContent = (info.modelDir || '—') + (info.isDefault ? '（默认）' : '') + (info.pending ? ' → 已保存 ' + info.configured + '（重启后生效）' : '');
+  } catch (e) {
+    el.textContent = '读取失败：' + e.message;
+  }
+}
+
+$('frMdPick') && ($('frMdPick').onclick = () => { openModelDirModal().catch((e) => showToast('打不开模型目录设置：' + e.message, 'err', 6000)); });
+$('mdClose') && ($('mdClose').onclick = closeModelDirModal);
+$('mdDone') && ($('mdDone').onclick = closeModelDirModal);
+$('modelDirModal') && $('modelDirModal').addEventListener('click', (e) => { if (e.target === $('modelDirModal')) closeModelDirModal(); });
+$('mdApply') && ($('mdApply').onclick = () => mdApplyDir($('mdInput').value));
+$('mdReset') && ($('mdReset').onclick = () => mdResetDefault());
+$('mdInput') && $('mdInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); mdApplyDir($('mdInput').value); } });
 
 async function frLoadCatalog() {
   try { frCatalog = await apiJson('/api/download/catalog'); } catch (e) { frCatalog = null; }
@@ -10439,6 +10670,7 @@ $('setPromptOpen').onclick = () => { settingsModal.hidden = true; openPrompt(); 
 $('setFirstRun') && ($('setFirstRun').onclick = () => { settingsModal.hidden = true; firstRunOpen().catch(() => {}); });
 $('setReadme') && ($('setReadme').onclick = () => { settingsModal.hidden = true; openReadme(); });
 $('setDiscoverOpen').onclick = () => { settingsModal.hidden = true; openDiscover(false).catch(() => {}); };
+$('setModelDirOpen') && ($('setModelDirOpen').onclick = () => { settingsModal.hidden = true; openModelDirModal().catch((e) => showToast('打不开模型目录设置：' + e.message, 'err', 6000)); });
 $('setQuitOpen').onclick = () => { settingsModal.hidden = true; quitService(); };
 document.addEventListener('click', () => closeCtxMenu());
 document.addEventListener('keydown', (e) => {
@@ -10997,6 +11229,8 @@ function showSettingsTab(name) {
   if (name === 'tts' && !ttsVoices.length) initTts().catch(() => {});
   // 显卡页每次打开都重新读（选择和当前进程可能不一致，要如实显示）
   if (name === 'gpu') loadGpuTab().catch(() => {});
+  // 工具页：刷新模型目录（可能已被首启引导改过）
+  if (name === 'tools') loadModelDirSetting().catch(() => {});
   // 视觉页每次打开都重新读一遍：sidecar 可能被发图请求或别的操作启停了
   if (name === 'vision') loadVisionTab().catch(() => {});
   // 代码页：同步高亮颜色（契约 2.7）；v1.8.0 再回填云端复审配置（契约 §2.2 第 5 条）

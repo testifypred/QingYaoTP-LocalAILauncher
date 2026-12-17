@@ -57,7 +57,7 @@ const DEBUG_UI = path.join(HERE, "debug.html");
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 /** 版本号：发版只改这一处；server\package.json 的 version 必须与它一致（probe-version 会查） */
-const APP_VERSION = "1.13.3";
+const APP_VERSION = "1.13.4";
 /** 产品正式名（2026-11-01 起）：QingYaoTP AILauncher；QingYaoTP = QingYaoTestifypred */
 const APP_NAME = "QingYaoTP AILauncher";
 const APP_SUB = "本地 AI";
@@ -1048,6 +1048,7 @@ async function buildSysinfo() {
     })(),
   ];
   const onboarding = await readOnboarding().catch(() => ({ done: false }));
+  const mdMeta = await readModelDirMeta().catch(() => null);
   return {
     app: { name: APP_NAME, sub: APP_SUB, version: APP_VERSION },
     cpu: (cpus[0]?.model ?? "unknown").trim(),
@@ -1062,6 +1063,7 @@ async function buildSysinfo() {
     vcRuntime: vc,
     disk,
     modelDir: MODEL_DIR,
+    modelDirInfo: mdMeta ? { ...mdMeta, modelCount: models.length } : null,
     modelCount: models.length,
     models: models.map((m) => m.file),
     checks,
@@ -1097,8 +1099,7 @@ async function applyFirstRunConfig(body = {}) {
     writeNote = "写 config.ini 失败：" + String(e?.message ?? e).slice(0, 160);
   }
   try {
-    await mkdir(path.dirname(ONBOARD_FILE), { recursive: true });
-    await writeFile(ONBOARD_FILE, JSON.stringify({ done: true, appliedAt: Date.now() }, null, 2), "utf8");
+    await writeOnboardingState({ done: true, appliedAt: Date.now() });
   } catch {}
   // 模型已经在本地就立即按推荐上下文加载，省得用户再点一次
   let loaded = false;
@@ -8086,6 +8087,22 @@ async function readOnboarding() {
   try { return JSON.parse(await readFile(ONBOARD_FILE, "utf8")); } catch { return { done: false, scannedAt: 0 }; }
 }
 
+/** 写 onboarding 状态；如果刚选了新的 modelDir（待重启生效）且首启已完成，同时带到新目录的 workspace */
+async function writeOnboardingState(next) {
+  const files = [ONBOARD_FILE];
+  try {
+    const meta = await readModelDirMeta();
+    if (meta.pending && meta.configuredAbs && next && next.done === true) {
+      const f = path.join(meta.configuredAbs, "workspace", "onboarding.json");
+      if (!files.some((p) => p.toLowerCase() === f.toLowerCase())) files.push(f);
+    }
+  } catch {}
+  for (const f of files) {
+    await mkdir(path.dirname(f), { recursive: true });
+    await writeFile(f, JSON.stringify(next, null, 2), "utf8");
+  }
+}
+
 /**
  * 使用说明（README）从哪儿读：发布包在 app\README.md，开发态在仓库根目录 README.md。
  * 首启弹窗、设置里的「使用说明…」都走同一份内容，不复制文案。
@@ -9050,6 +9067,136 @@ async function adoptModel(srcPath) {
   return { ok: true, method, target, name };
 }
 
+// ---------------------------------------------------------------- 模型目录引导（首装 modelDir）
+/** config.ini 的 modelDir 为空 = 便携默认 <安装目录>\models；这里给出当前/已配置/待重启状态 */
+async function readModelDirMeta() {
+  const configPath = path.join(HERE, "..", "config.ini");
+  const cfg = await readConfigIni().catch(() => ({}));
+  const raw = String(cfg.modelDir ?? "").trim();
+  const configWritable = existsSync(configPath);
+  let configuredAbs = "";
+  let pending = false;
+  if (raw) {
+    if (path.isAbsolute(raw)) {
+      configuredAbs = path.resolve(raw);
+      pending = configuredAbs.toLowerCase() !== path.resolve(MODEL_DIR).toLowerCase();
+    } else {
+      pending = true;
+    }
+  }
+  return {
+    modelDir: MODEL_DIR,
+    configured: raw,
+    configuredAbs,
+    isDefault: raw === "",
+    pending,
+    configPath,
+    configWritable,
+  };
+}
+
+function isModelDirGguf(e) {
+  return e && e.isFile() && /\.gguf$/i.test(e.name) && !/mmproj/i.test(e.name);
+}
+
+async function inspectModelDirectory(dir) {
+  let entries = [];
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch {
+    return { ok: false, modelCount: 0, sizeBytes: 0, sizeGB: 0 };
+  }
+  let modelCount = 0;
+  let sizeBytes = 0;
+  for (const e of entries) {
+    if (!isModelDirGguf(e)) continue;
+    const st = await stat(path.join(dir, e.name)).catch(() => null);
+    if (st && st.isFile()) {
+      modelCount += 1;
+      sizeBytes += st.size;
+    }
+  }
+  return { ok: true, modelCount, sizeBytes, sizeGB: +(sizeBytes / 1024 ** 3).toFixed(2) };
+}
+
+/** 检测可能装模型的目录：常见目录 + 各盘根目录下一层 + 当前/已配置/自定义目录；只读顶层，不递归 */
+async function detectModelDirCandidates() {
+  const roots = new Set();
+  const add = (d) => {
+    const s = String(d ?? "").trim();
+    if (!s || !path.isAbsolute(s)) return;
+    try { roots.add(path.resolve(s)); } catch {}
+  };
+  for (const r of commonRoots()) add(r.dir);
+  add(MODEL_DIR);
+  try { for (const d of (await readDiscovery()).customDirs || []) add(d); } catch {}
+  try {
+    const meta = await readModelDirMeta();
+    if (meta.configuredAbs) add(meta.configuredAbs);
+  } catch {}
+  const drives = new Set();
+  for (const base of [MODEL_DIR, process.cwd(), process.env.SystemDrive || "C:\\"]) {
+    const root = path.parse(path.resolve(base)).root;
+    if (root) drives.add(root);
+  }
+  for (const letter of ["C", "D", "E", "F", "G"]) drives.add(letter + ":\\");
+  for (const root of drives) {
+    if (!existsSync(root)) continue;
+    let entries = [];
+    try { entries = await readdir(root, { withFileTypes: true }); } catch { continue; }
+    for (const e of entries) {
+      if (!e.isDirectory()) continue;
+      const low = e.name.toLowerCase();
+      if (SKIP_DIRS.has(low) || low.startsWith(".")) continue;
+      add(path.join(root, e.name));
+    }
+  }
+  const cur = path.resolve(MODEL_DIR).toLowerCase();
+  const out = [];
+  const seen = new Set();
+  for (const dir of roots) {
+    const key = dir.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const info = await inspectModelDirectory(dir);
+    if (!info.ok || info.modelCount <= 0) continue;
+    out.push({ dir, modelCount: info.modelCount, sizeGB: info.sizeGB, current: key === cur });
+  }
+  out.sort((a, b) => b.modelCount - a.modelCount || a.dir.localeCompare(b.dir));
+  return out.slice(0, 16);
+}
+
+async function buildModelDirInfo(withCandidates = true) {
+  const meta = await readModelDirMeta();
+  const models = await scanModels().catch(() => []);
+  const info = {
+    ok: true,
+    ...meta,
+    modelCount: models.length,
+    note: meta.isDefault
+      ? (meta.configWritable ? "modelDir 为空：当前使用便携默认目录" : "开发目录没有 config.ini：当前目录由 MODEL_DIR / 默认值决定")
+      : (meta.pending ? "config.ini 已指向新目录，重启后生效" : "当前使用 config.ini 的 modelDir"),
+  };
+  if (withCandidates) info.candidates = await detectModelDirCandidates();
+  return info;
+}
+
+/** 切换模型目录后把当前 workspace 的 onboarding / discovery 状态带到新目录（目标已有则不覆盖） */
+async function mirrorStateFilesToDir(dir) {
+  const copied = [];
+  for (const [name, src] of [["onboarding.json", ONBOARD_FILE], ["discovery.json", DISCOVERY_FILE]]) {
+    try {
+      const dest = path.join(dir, "workspace", name);
+      if (existsSync(dest)) continue;
+      const text = await readFile(src, "utf8");
+      await mkdir(path.dirname(dest), { recursive: true });
+      await writeFile(dest, text, "utf8");
+      copied.push(name);
+    } catch {}
+  }
+  return copied;
+}
+
 async function handle(req, res) {
   const url = (req.url ?? "").split("?")[0];
 
@@ -9118,6 +9265,76 @@ async function handle(req, res) {
         needRestart: true,
         note: r.wrote ? "已写入 config.ini，重启应用后生效" : "开发目录没有 config.ini，没写盘；可用环境变量 GGML_VK_VISIBLE_DEVICES 测试",
       });
+    }
+  }
+
+  // 首装引导：模型目录（config.ini 的 modelDir）读取 / 保存 / 恢复默认
+  if (url === "/api/model-dir") {
+    try {
+      if (req.method === "GET") return sendJson(res, 200, await buildModelDirInfo(true));
+      if (req.method === "POST") {
+        let body = {};
+        try {
+          body = await readBody(req);
+        } catch (e) {
+          const code = e?.code === "BODY_TOO_LARGE" ? 413 : 400;
+          return sendJson(res, code, { error: { message: e?.message ?? "JSON 解析失败" } });
+        }
+        const dryRun = body.dryRun === true;
+        const meta = await readModelDirMeta();
+        if (body.reset === true) {
+          let saved = false;
+          let note = "";
+          if (dryRun) {
+            note = "dry-run：只校验不写 config.ini";
+          } else {
+            const r = await updateConfigFile(meta.configPath, { modelDir: "" });
+            saved = r.wrote === true;
+            note = saved ? "已恢复默认模型目录（config.ini 的 modelDir 留空），重启 QingYaoTP AILauncher 后生效" : "开发目录没有 config.ini，没写盘；源码模式可用环境变量 MODEL_DIR 指定模型目录";
+          }
+          return sendJson(res, 200, {
+            ok: true, reset: true, dryRun, saved, needRestart: true,
+            dir: path.join(path.resolve(HERE, ".."), "models"),
+            configWritable: meta.configWritable, note,
+          });
+        }
+        const rawInput = String(body.dir ?? body.modelDir ?? "").trim();
+        if (!rawInput) return sendJson(res, 400, { error: { message: "请提供模型目录（绝对路径）" } });
+        if (/[\r\n]/.test(rawInput) || rawInput.includes("\0")) return sendJson(res, 400, { error: { message: "路径包含非法字符" } });
+        const unquoted = rawInput.replace(/^"|"$/g, "");
+        if (!path.isAbsolute(unquoted)) return sendJson(res, 400, { error: { message: "请填写绝对路径，例如 D:\\LocalModels" } });
+        let dir;
+        try { dir = path.resolve(unquoted); } catch { return sendJson(res, 400, { error: { message: "路径无效" } }); }
+        let st;
+        try { st = await stat(dir); } catch { return sendJson(res, 400, { error: { message: "目录不存在：" + dir } }); }
+        if (!st.isDirectory()) return sendJson(res, 400, { error: { message: "这不是目录：" + dir } });
+        const info = await inspectModelDirectory(dir);
+        let saved = false;
+        let note = "";
+        let copied = [];
+        if (dryRun) {
+          note = "dry-run：只校验不写 config.ini、不移动任何文件";
+        } else {
+          const r = await updateConfigFile(meta.configPath, { modelDir: dir });
+          saved = r.wrote === true;
+          if (saved) copied = await mirrorStateFilesToDir(dir);
+          note = saved ? "已写入 config.ini，重启 QingYaoTP AILauncher 后生效；不会移动你的模型文件" : "开发目录没有 config.ini，没写盘；源码模式可用环境变量 MODEL_DIR 指定模型目录";
+        }
+        return sendJson(res, 200, {
+          ok: true, dryRun, saved, dir,
+          modelDir: MODEL_DIR,
+          modelCount: info.modelCount,
+          sizeGB: info.sizeGB,
+          needRestart: true,
+          configWritable: meta.configWritable,
+          copied,
+          warning: info.modelCount > 0 ? "" : "该目录目前没有 .gguf 模型（仍可保存，下载的模型会放到这里）",
+          note,
+        });
+      }
+      return sendJson(res, 405, { error: { message: "不支持的方法" } });
+    } catch (err) {
+      return sendJson(res, 500, { error: { message: String(err?.message ?? err) } });
     }
   }
 
@@ -9692,8 +9909,7 @@ async function handle(req, res) {
         scannedAt: body.scanned ? Date.now() : (o.scannedAt ?? 0),
         updatedAt: Date.now(),
       };
-      await mkdir(path.dirname(ONBOARD_FILE), { recursive: true });
-      await writeFile(ONBOARD_FILE, JSON.stringify(next, null, 2), "utf8");
+      await writeOnboardingState(next);
       return sendJson(res, 200, { ok: true, ...next });
     }
   }
