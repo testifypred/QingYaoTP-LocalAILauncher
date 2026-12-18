@@ -43,4 +43,4 @@ check("超时会被杀掉", r.status === 200 && r.j.timedOut === true && r.j.ok 
 r = await run("python", "print('x' * 100000)");
 check("输出超限会截断", r.status === 200 && r.j.truncated === true && r.j.stdout.length <= 65536, "len=" + (r.j?.stdout?.length));
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

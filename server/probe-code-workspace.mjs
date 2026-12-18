@@ -130,4 +130,4 @@ try {
 }
 
 console.log("\nRESULT " + pass + "/" + (pass + fail) + (skip ? "（跳过 " + skip + " 条）" : ""));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

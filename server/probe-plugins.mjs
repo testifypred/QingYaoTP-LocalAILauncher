@@ -72,4 +72,4 @@ ok("删掉文件后从列表消失", !(await j("GET", "/api/plugins")).data?.ite
 ok("工具清单也干净了", !(await toolNames()).includes(TOOL));
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

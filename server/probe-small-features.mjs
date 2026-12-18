@@ -82,4 +82,4 @@ check("点击后回到底部", gap < 200, "gap=" + Math.round(gap));
 await ev("localStorage.removeItem('localai.draft.new'); 1");
 await send("Page.reload", { ignoreCache: true });
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

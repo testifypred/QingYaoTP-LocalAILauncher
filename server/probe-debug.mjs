@@ -256,4 +256,4 @@ ok("CLI --watch 1 --cycles 2 能跑完两轮", w.code === 0,
   "exit=" + w.code + (w.out.trim() ? " · " + w.out.trim().split(/\r?\n/)[0] : " · 无变化输出（正常）"));
 
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

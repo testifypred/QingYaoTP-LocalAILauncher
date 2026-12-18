@@ -74,4 +74,4 @@ ok("没有未捕获的 JS 错误", errors.length === 0, errors.join(" | ").slice
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

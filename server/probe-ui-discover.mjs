@@ -167,4 +167,4 @@ console.log("\n== E. 关闭后不再打扰 ==");
 
 console.log(`\n== 结果: ${pass} 通过 / ${fail} 失败 ==\n`);
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -360,4 +360,4 @@ ok("收尾：页面已回主界面且菜单里没有 probe-del-* 残留行",
 
 console.log("\nRESULT " + pass + "/" + (pass + fail));
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -292,4 +292,4 @@ console.log("");
 console.log("== 结果: " + pass + "/" + total + " 通过" + (skip ? "（跳过 " + skip + " 项）" : "") + " ==");
 console.log("RESULT " + pass + "/" + total + (skip ? "（跳过 " + skip + " 项）" : ""));
 console.log("");
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

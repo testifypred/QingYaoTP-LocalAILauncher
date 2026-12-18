@@ -332,4 +332,4 @@ ok("收尾：回主界面，下载条按真实后端状态显示（stub 未残�
 
 console.log("\nRESULT " + pass + "/" + (pass + fail));
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

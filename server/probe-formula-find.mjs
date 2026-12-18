@@ -58,4 +58,4 @@ await sleep(200);
 check("Esc 关闭并清除高亮", (await ev("document.getElementById('findBar').hidden && (!window.CSS || !CSS.highlights || !CSS.highlights.has('searchHit'))")) === true);
 await send("Page.reload", { ignoreCache: true });
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

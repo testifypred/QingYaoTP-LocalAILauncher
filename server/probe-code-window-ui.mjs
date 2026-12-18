@@ -117,4 +117,4 @@ ok("全程无 JS 异常", exceptions.length === 0, JSON.stringify(exceptions.sli
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

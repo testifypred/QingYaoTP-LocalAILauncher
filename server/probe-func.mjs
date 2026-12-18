@@ -128,4 +128,4 @@ console.log("5) 并发串行（同一序列不能并行）");
 }
 
 console.log(`\n通过 ${pass} 项，失败 ${fail} 项`);
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

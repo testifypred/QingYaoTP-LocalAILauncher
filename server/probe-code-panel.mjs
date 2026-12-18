@@ -201,4 +201,4 @@ try { await ev("(() => { try { localStorage.removeItem('localai.cwOpen'); localS
 check("自复位：探针创建的文件已全部删除", left.length === 0, left.join(",") || "clean");
 
 console.log("\nRESULT " + pass + "/" + (pass + fail) + (skip ? "（跳过 " + skip + " 条）" : ""));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

@@ -57,4 +57,4 @@ fs.writeFileSync(OUT + "/settings-rag.png", Buffer.from(shot.result.data, "base6
 
 ws.close();
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

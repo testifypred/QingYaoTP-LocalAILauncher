@@ -32,4 +32,4 @@ await ev("[...document.querySelectorAll('#modelSel .modelRow')].find(r => r.data
 for (let i = 0; i < 90; i++) { await sleep(500); if ((await loaded() || '').includes('qwen3-5')) break; }
 await sleep(400);
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

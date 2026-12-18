@@ -60,4 +60,4 @@ for (const s of [A, B, { id: sid }]) { if (s.id) await fetch(base + "/api/sessio
 const left = await (await fetch(base + "/api/sessions")).json();
 console.log("left", (left.sessions || left).length);
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

@@ -91,4 +91,4 @@ const after = await j("POST", "/api/rag/rebuild");
 ok("复位后索引回到原样", (after.data?.files || 0) === (baseStatus?.files || 0), "files=" + after.data?.files + " / 原 " + baseStatus?.files);
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

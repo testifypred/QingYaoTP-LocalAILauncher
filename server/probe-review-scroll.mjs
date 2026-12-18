@@ -119,4 +119,4 @@ ok("收尾复位（面板/思路/样式）", cleaned === true);
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

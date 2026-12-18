@@ -54,4 +54,4 @@ check("重新打开后按钮恢复", (await ev("getComputedStyle(document.queryS
 
 await ev("document.getElementById('codeTestRow')?.remove(); 1");
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

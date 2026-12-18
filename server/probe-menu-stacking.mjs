@@ -39,4 +39,4 @@ fs.writeFileSync("D:/LocalModels/server/docs/ui-new/model-menu.png", Buffer.from
 await ev("document.getElementById('coverRow').remove(); document.getElementById('modelBtn').click(); 1");
 console.log("\nRESULT " + pass + "/" + (pass + fail));
 await send("Emulation.clearDeviceMetricsOverride").catch(() => {});
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

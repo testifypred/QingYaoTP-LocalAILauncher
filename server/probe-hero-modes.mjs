@@ -51,4 +51,4 @@ const sid = await ev("localStorage.getItem('localai.lastSession')");
 await ev("newChat()"); await sleep(500);
 await fetch(base + "/api/sessions/" + encodeURIComponent(sid), { method: "DELETE" });
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

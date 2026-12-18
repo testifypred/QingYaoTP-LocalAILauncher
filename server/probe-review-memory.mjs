@@ -307,4 +307,4 @@ check("收尾：本探针写入的记忆已清理 + 代码面板已关",
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
 try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

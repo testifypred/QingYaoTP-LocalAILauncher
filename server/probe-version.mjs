@@ -51,4 +51,4 @@ ok("app.mjs 的 APP_VERSION 与接口一致", Boolean(hit) && hit[1] === ver.ver
 ok("版本号只在一处定义", (src.match(/const APP_VERSION = /g) || []).length === 1);
 
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

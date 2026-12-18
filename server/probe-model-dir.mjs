@@ -177,4 +177,4 @@ try {
 } finally {
   if (tmpRoot) { try { await rm(tmpRoot, { recursive: true, force: true }); } catch {} }
 }
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -50,4 +50,4 @@ await ev("document.body.click(); 1");
 await sleep(200);
 check("点空白关闭菜单", (await ev("document.getElementById('modelMenu').hidden")) === true);
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

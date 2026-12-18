@@ -70,4 +70,4 @@ await ev("document.getElementById('settingsClose').click(); 1");
 
 console.log("\nRESULT " + pass + "/" + (pass + fail));
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

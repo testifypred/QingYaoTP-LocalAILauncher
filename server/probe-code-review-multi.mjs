@@ -925,4 +925,4 @@ if (!SERVER_UP) {
 
 console.log("\n== 结果: " + pass + "/" + (pass + fail) + " 通过" + (skip ? ("，" + skip + " skip") : "") + " ==");
 console.log("RESULT " + pass + "/" + (pass + fail));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

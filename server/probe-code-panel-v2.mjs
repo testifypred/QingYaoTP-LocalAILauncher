@@ -320,4 +320,4 @@ check("收尾：代码面板/设置已关、聊天输入框 #q 已清", modalSta
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败" + (skip ? "（跳过 " + skip + " 项）" : "") + " ==\n");
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

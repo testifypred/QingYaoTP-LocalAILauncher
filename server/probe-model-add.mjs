@@ -35,4 +35,4 @@ check("点「添加模型」打开嗅探面板", (await ev("!document.getElement
 check("同时收起模型菜单", (await ev("document.getElementById('modelMenu').hidden")) === true);
 await ev("document.getElementById('discoverClose').click(); 1");
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

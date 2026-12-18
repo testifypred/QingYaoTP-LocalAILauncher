@@ -196,4 +196,4 @@ check("收尾：代码面板已关、轨迹 UI 已清", (await ev("document.getE
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

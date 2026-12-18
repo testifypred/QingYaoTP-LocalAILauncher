@@ -246,4 +246,4 @@ check("C2 全程无未捕获 JS 异常", errors.length === 0, errors.slice(0, 2)
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

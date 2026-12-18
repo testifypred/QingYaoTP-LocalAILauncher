@@ -175,4 +175,4 @@ await send("Emulation.clearDeviceMetricsOverride");
 
 console.log("\nRESULT " + pass + "/" + (pass + fail) + " passed");
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

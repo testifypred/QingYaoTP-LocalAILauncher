@@ -48,4 +48,4 @@ check("删除文件", gone.status === 400 || gone.status === 404, "status=" + go
 await fetch(base + "/api/workspace/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ path: "probe" }) }).catch(() => {});
 await ev("document.getElementById('wsClose').click(); 1");
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

@@ -48,4 +48,4 @@ await ev("document.getElementById('discoverClose').click(); 1");
 await sleep(150);
 await ev("document.getElementById('settingsModal').hidden = true; 1");
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

@@ -223,4 +223,4 @@ console.log("\n== E. 朗读接口（用设置里的音色+语速）==");
 
 console.log(`\n== 结果: ${pass} 通过 / ${fail} 失败 ==\n`);
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

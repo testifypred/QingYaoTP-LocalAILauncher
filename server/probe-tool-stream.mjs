@@ -73,4 +73,4 @@ const j = await r.json();
 ok("非流式仍返回完整 JSON", r.status === 200 && typeof j.choices?.[0]?.message?.content === "string", "HTTP " + r.status);
 
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

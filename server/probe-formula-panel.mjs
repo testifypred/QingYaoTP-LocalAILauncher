@@ -42,4 +42,4 @@ check("插入到输入框", q.includes('$E=mc^2$'), q);
 check("插入后面板关闭", (await ev("document.getElementById('fxModal').hidden")) === true);
 await send("Page.reload", { ignoreCache: true });
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

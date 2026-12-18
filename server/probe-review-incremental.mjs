@@ -207,6 +207,8 @@ const baselineOk = await waitFor(async () => {
 const wBase = await watchState();
 check("D2 开启后有 tick 完成（lastTickAt > 开启时刻）→ 新文件已建立基线", baselineOk === true,
   "enableAt=" + enableAt + " lastTick=" + wBase.lastTickAt + " watched=" + wBase.watched);
+// 等开启时那一轮异步 tick 把含临时文件在内的快照都收进基线，避免保存落在 tick 处理中
+await sleep(500);
 const save2 = await jpost("/api/workspace/save", { path: TEMP_PATH, content: V2 });
 check("D3 保存新内容（第 3 行改动）", save2.status === 200, "size=" + (save2.j && save2.j.size));
 const tick = await jpost("/api/code/watch/tick", {});
@@ -320,4 +322,4 @@ check("收尾：watch 已关、inbox 已清、临时文件已删（read→400）
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -90,4 +90,4 @@ try {
 await send("Page.reload", { ignoreCache: true });
 console.log("\nRESULT " + pass + "/" + (pass + fail));
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

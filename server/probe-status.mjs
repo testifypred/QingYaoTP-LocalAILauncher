@@ -34,4 +34,4 @@ const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0,
 fs.writeFileSync("D:/LocalModels/server/docs/ui-new/status.png", Buffer.from(shot.result.data, "base64"));
 await ev("refresh(); 1");
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

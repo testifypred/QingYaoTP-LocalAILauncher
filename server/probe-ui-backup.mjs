@@ -133,4 +133,4 @@ if (createdSession) {
 await api("/api/backup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ enabled: false, dir: "" }) }).catch(() => {});
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

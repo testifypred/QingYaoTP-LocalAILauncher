@@ -43,4 +43,4 @@ await ev("newChat()");
 await sleep(700);
 for (const s of [A, B]) await fetch(base + "/api/sessions/" + encodeURIComponent(s.id), { method: "DELETE" });
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

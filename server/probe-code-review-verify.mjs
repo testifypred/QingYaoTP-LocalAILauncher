@@ -812,4 +812,4 @@ try {
 
 if (failedNames.length) console.log("\n失败断言:\n" + failedNames.map((n) => " - " + n).join("\n"));
 console.log("\n== 结果: " + pass + "/" + (pass + fail) + " 通过" + (skip ? "（跳过 " + skip + " 项）" : "") + " ==\n");
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

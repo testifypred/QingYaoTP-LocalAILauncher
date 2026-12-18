@@ -312,7 +312,7 @@ async function stopStub() {
 
   console.log("\n== 结果: " + pass + "/" + (pass + fail) + " 通过" + (failedNames.length ? "（失败: " + failedNames.join(" / ") + "）" : "") + " ==");
   console.log("RESULT " + pass + "/" + (pass + fail));
-  process.exit(fail ? 1 : 0);
+  process.exitCode = fail ? 1 : 0;
 })().catch((e) => {
   console.log("\n探针异常: " + String((e && e.stack) || e));
   console.log("RESULT " + pass + "/" + (pass + fail));

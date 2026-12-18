@@ -235,4 +235,4 @@ console.log("\n== F. 选中 @ 模型即预加载 ==");
 
 console.log(`\n== 结果: ${pass} 通过 / ${fail} 失败 ==\n`);
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -26,4 +26,4 @@ check("删除文件", r.status === 200 && r.j.ok === true);
 r = await call("POST", "/api/workspace/delete", { path: "smoke" });
 check("删除空目录", r.status === 200 && r.j.ok === true);
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -62,4 +62,4 @@ const vk = (diag.data?.checks || []).find((c) => c.id === "vkdevices");
 ok("/api/diag 里有「显卡选择」项", !!vk && typeof vk.detail === "string", vk ? vk.detail : "");
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -43,4 +43,4 @@ const shot = await send("Page.captureScreenshot", { format: "png" });
 fs.writeFileSync("D:/LocalModels/server/docs/ui-new/discover.png", Buffer.from(shot.result.data, "base64"));
 await ev("document.getElementById('discoverClose').click(); 1");
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;

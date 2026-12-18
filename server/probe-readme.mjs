@@ -101,4 +101,4 @@ check("跑完复位为已读", (await j("/api/onboarding")).data?.readmeShown ==
 
 console.log("\nRESULT " + pass + "/" + (pass + fail));
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

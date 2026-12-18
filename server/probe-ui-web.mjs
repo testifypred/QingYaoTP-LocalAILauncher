@@ -242,4 +242,4 @@ console.log("\n== H. 关掉「调用工具」应连带关掉联网 ==");
 
 console.log(`\n== 结果: ${pass} 通过 / ${fail} 失败 ==\n`);
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

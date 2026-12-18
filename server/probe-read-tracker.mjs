@@ -204,4 +204,4 @@ check("收尾：面板已关、追踪 UI 已清", (await ev("document.getElement
 
 console.log("\n== 结果: " + pass + " 通过 / " + fail + " 失败 ==\n");
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

@@ -89,4 +89,4 @@ fs.writeFileSync(OUT + "/header-new.png", Buffer.from(shot.result.data, "base64"
 await fetch(BASE + "/api/sessions/" + tmp.id, { method: "DELETE" });
 console.log("\nRESULT " + pass + "/" + (pass + fail));
 ws.close();
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

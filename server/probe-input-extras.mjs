@@ -55,4 +55,4 @@ check("右键「清空消息」清掉消息", after.messages.length === 0, "len=
 await fetch("http://127.0.0.1:8099/api/sessions/" + tmp.id, { method: "DELETE" });
 await ev("localStorage.removeItem('localai.inputHistory'); 1");
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-ws.close(); process.exit(fail ? 1 : 0);
+ws.close(); process.exitCode = fail ? 1 : 0;
