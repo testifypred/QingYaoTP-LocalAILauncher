@@ -69,4 +69,4 @@ const a2 = await j("/api/firstrun/apply", opt);
 ok("重复 apply 不报错（幂等）", a2.status === 200 && a2.data?.ok === true, "HTTP " + a2.status);
 
 console.log("\nRESULT " + pass + "/" + (pass + fail));
-process.exit(fail ? 1 : 0);
+process.exitCode = fail ? 1 : 0;

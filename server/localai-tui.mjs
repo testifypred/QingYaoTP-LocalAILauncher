@@ -1655,12 +1655,13 @@ function bench() {
 
 main()
   .then(async (c) => {
-    // 交互模式 main 永不 resolve；能走到这里说明是一次性模式，写完就退（顺带放掉 fetch 的 keep-alive 连接）
+    // 交互模式 main 永不 resolve；能走到这里说明是一次性模式，等 stdout 写完再自然退出。
+    // 不直接 process.exit：Windows + Node 24 下管道/重定向时会触发 libuv UV_HANDLE_CLOSING 断言。
     await new Promise((r) => process.stdout.write("", r));
-    process.exit(c ?? 0);
+    process.exitCode = c ?? 0;
   })
   .catch((e) => {
     process.stdout.write("\u001b[?25h\u001b[?1049l");
     console.error("localai-tui: " + (e?.message ?? e));
-    process.exit(1);
+    process.exitCode = 1;
   });
