@@ -1,0 +1,191 @@
+﻿{
+    "zip":  "D:\\LocalModels\\dist\\QingYaoTP-AILauncher-v1.13.4.zip",
+    "bytes":  128013999,
+    "sha256":  "0AA76D8198D84E0716DC2DD1546E830E8A17B683775AD480AB560C7B39405DE9",
+    "entries":  3958,
+    "files":  3456,
+    "dirs":  502,
+    "rootDirs":  [
+                     "app/",
+                     "data/",
+                     "logs/",
+                     "models/",
+                     "plugins/",
+                     "runtime/"
+                 ],
+    "rootFiles":  [
+                      "config.ini",
+                      "DebugTool.exe",
+                      "localai.ico",
+                      "Microsoft.Web.WebView2.Core.dll",
+                      "Microsoft.Web.WebView2.WinForms.dll",
+                      "QingYaoTP AILauncher.exe",
+                      "vc_redist.x64.exe",
+                      "WebView2Loader.dll",
+                      "使用说明.txt"
+                  ],
+    "rows":  [
+                 {
+                     "name":  "zip_readable_and_entries",
+                     "ok":  true,
+                     "detail":  "entries=3958 files=3456 dirs=502"
+                 },
+                 {
+                     "name":  "structure_exact_baseline",
+                     "ok":  true,
+                     "detail":  "expected 3958/3456/502; actual 3958/3456/502"
+                 },
+                 {
+                     "name":  "all_entries_under_root_prefix",
+                     "ok":  true,
+                     "detail":  "noPrefix=0"
+                 },
+                 {
+                     "name":  "no_backslash_entries",
+                     "ok":  true,
+                     "detail":  "backslash=0"
+                 },
+                 {
+                     "name":  "no_qytp_staging_prefix",
+                     "ok":  true,
+                     "detail":  "qytpPrefix=0"
+                 },
+                 {
+                     "name":  "no_duplicate_entries",
+                     "ok":  true,
+                     "detail":  "dups=0"
+                 },
+                 {
+                     "name":  "no_app_llama",
+                     "ok":  true,
+                     "detail":  "appLlama=0"
+                 },
+                 {
+                     "name":  "no_data_cloud_review",
+                     "ok":  true,
+                     "detail":  "cloudData=0"
+                 },
+                 {
+                     "name":  "data_dir_has_no_files",
+                     "ok":  true,
+                     "detail":  "dataFiles=0"
+                 },
+                 {
+                     "name":  "logs_dir_has_no_files",
+                     "ok":  true,
+                     "detail":  "logFiles=0"
+                 },
+                 {
+                     "name":  "root_models_dir_empty",
+                     "ok":  true,
+                     "detail":  "rootModelsFiles=0"
+                 },
+                 {
+                     "name":  "only_vendor_brand_pngs_in_models",
+                     "ok":  true,
+                     "detail":  "app/vendor/models/*.png=4"
+                 },
+                 {
+                     "name":  "no_pid_log_tmp_files",
+                     "ok":  true,
+                     "detail":  "pid/log/tmp=0"
+                 },
+                 {
+                     "name":  "root_dirs_expected",
+                     "ok":  true,
+                     "detail":  "rootDirs=app/,data/,logs/,models/,plugins/,runtime/"
+                 },
+                 {
+                     "name":  "root_files_count_9",
+                     "ok":  true,
+                     "detail":  "rootFiles=9"
+                 },
+                 {
+                     "name":  "root_files_expected_set",
+                     "ok":  true,
+                     "detail":  "missing= nonAscii=使用说明.txt"
+                 },
+                 {
+                     "name":  "config_keys_empty",
+                     "ok":  true,
+                     "detail":  "nonEmpty="
+                 },
+                 {
+                     "name":  "config_no_local_path",
+                     "ok":  true,
+                     "detail":  "hasLocalPath=False"
+                 },
+                 {
+                     "name":  "config_bom_utf8",
+                     "ok":  true,
+                     "detail":  "bom=True"
+                 },
+                 {
+                     "name":  "config_port_and_ctx",
+                     "ok":  true,
+                     "detail":  "port=8099 contextSize=16384"
+                 },
+                 {
+                     "name":  "version_app_mjs_1_13_4",
+                     "ok":  true,
+                     "detail":  "APP_VERSION=1.13.4"
+                 },
+                 {
+                     "name":  "version_package_json_1_13_4",
+                     "ok":  true,
+                     "detail":  "version=1.13.4"
+                 },
+                 {
+                     "name":  "version_tui_2_0_0",
+                     "ok":  true,
+                     "detail":  "VER=2.0.0"
+                 },
+                 {
+                     "name":  "readme_hash_matches_repo",
+                     "ok":  true,
+                     "detail":  "repo=C6C6F48E0BB6785BF75AA1AD85EC6579914FE875DCBDDE9A77B35DFE4433A8BF zip=C6C6F48E0BB6785BF75AA1AD85EC6579914FE875DCBDDE9A77B35DFE4433A8BF"
+                 },
+                 {
+                     "name":  "readme_hash_matches_baseline",
+                     "ok":  true,
+                     "detail":  "repo=C6C6F48E0BB6785BF75AA1AD85EC6579914FE875DCBDDE9A77B35DFE4433A8BF"
+                 },
+                 {
+                     "name":  "licenses_3_of_3",
+                     "ok":  true,
+                     "detail":  "app/LICENSE,app/NOTICE,app/THIRD_PARTY_NOTICES.md"
+                 },
+                 {
+                     "name":  "licenses_match_repo_hashes",
+                     "ok":  true,
+                     "detail":  "matched=3/3"
+                 },
+                 {
+                     "name":  "review_progress_present_same_hash",
+                     "ok":  true,
+                     "detail":  "zip=12B141EE8BD96CEBF4D6A54EA616651CA071C7266DD1FEDE3B4F1BB3FB7B25B5 source=12B141EE8BD96CEBF4D6A54EA616651CA071C7266DD1FEDE3B4F1BB3FB7B25B5 bytes=2247"
+                 },
+                 {
+                     "name":  "fonts_sizes_and_hash",
+                     "ok":  true,
+                     "detail":  "woff2=5680 OFL=5701"
+                 },
+                 {
+                     "name":  "exes_present",
+                     "ok":  true,
+                     "detail":  "exe=64000 debug=42496"
+                 },
+                 {
+                     "name":  "source_zip_hashes_all_same",
+                     "ok":  true,
+                     "detail":  "29/29"
+                 },
+                 {
+                     "name":  "zip_size_about_128MB",
+                     "ok":  true,
+                     "detail":  "128013999 B / 122.08 MB"
+                 }
+             ],
+    "pass":  32,
+    "fail":  0
+}

@@ -1,0 +1,13 @@
+﻿{
+    "version":  "1.13.4",
+    "commit":  "",
+    "commitAt":  "",
+    "builtAt":  "2026-12-17T16:02:36.000Z",
+    "buildSource":  "mtime",
+    "dirty":  false,
+    "startedAt":  "2026-12-20T05:23:04.391Z",
+    "node":  "v24.19.0",
+    "dir":  "C:\\Temp\\qytp-release-v1134\\smoke\\install\\app",
+    "pid":  24804,
+    "port":  8099
+}

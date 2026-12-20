@@ -1,0 +1,1 @@
+﻿loaded=qwen3-5-4B-Q4_K_M.gguf context=16384 modelDir=D:\LocalModels
