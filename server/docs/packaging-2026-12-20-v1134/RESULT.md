@@ -46,4 +46,8 @@
 
 ## GitHub Release
 
-- 待执行（本机无 `GH_TOKEN`）：代码/tag 通过 SSH 推送后，设置 `GH_TOKEN` 运行 `node server\docs\packaging-2026-12-20-v1134\create-release-v1.13.4.mjs`（需 `--use-system-ca`，与既往 Release 相同）。
+- **已发布**（2026-12-20）：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.4
+- 上传脚本：`create-release-v1.13.4.mjs`（`node --use-system-ca`，读 `GH_TOKEN`）；两个 zip 均 **201 uploaded**，服务端 digest 与本地一致：
+  - `QingYaoTP-AILauncher-v1.13.4.zip` 128,013,999 B / `sha256:0aa76d8198d84e0716dc2dd1546e830e8a17b683775ad480ab560c7b39405de9`
+  - `QingYaoTP-AILauncher-v1.6.0-vision-pack.zip` 38,408,198 B / `sha256:d7924534b30143f3791d26c143b95656306ae1ffa08d52557ee25d56699a11d3`
+- 安全：本次发布用过的聊天内 PAT 请在发布后立即在 GitHub 撤销。

@@ -4564,3 +4564,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 - `main` 推送完成（release 提交 `68e1be9`；tag `v1.13.4` 已推送）。
 - **GitHub Release 尚未创建**（本机无 `GH_TOKEN`）：设置后执行 `node --use-system-ca server\docs\packaging-2026-12-20-v1134\create-release-v1.13.4.mjs`（创建 tag `v1.13.4` Release 并上传主包 + 视觉增强包，输出/核对 digest）。
 - 活安装 `dist\QingYaoTP AILauncher` 仍 v1.13.3（本轮仅临时 OutDir 构建，未动它）；Key/PAT 轮换、20 个历史调试文件与 `dsh-cost-recorder/` 去留仍待用户。
+## 第一百零二节（2026-12-20）v1.13.4 GitHub Release 已发布
+
+- **Release**：https://github.com/testifypred/QingYaoTP-LocalAILauncher/releases/tag/v1.13.4
+- **附件**（API 201 uploaded；服务端 digest 与本地 `Get-FileHash` 一致）：
+  - 主包 `QingYaoTP-AILauncher-v1.13.4.zip` 128,013,999 B / `sha256:0aa76d8198d84e0716dc2dd1546e830e8a17b683775ad480ab560c7b39405de9`
+  - 视觉增强包 `QingYaoTP-AILauncher-v1.6.0-vision-pack.zip` 38,408,198 B / `sha256:d7924534b30143f3791d26c143b95656306ae1ffa08d52557ee25d56699a11d3`
+- 上传脚本：`server\docs\packaging-2026-12-20-v1134\create-release-v1.13.4.mjs`（`node --use-system-ca ...`，读 `GH_TOKEN`）。
+- 安全：本次由用户通过聊天提供的 PAT 应在发布后立即到 GitHub 撤销；旧 SSH 账号公钥已被用户删除（本地密钥文件仍在），本次文档收尾改用 HTTPS + PAT 推送，不再依赖 SSH。
+- 文档：更新 `新会话启动词.md` / `交接文档.md` / `交接指南.md` / `交接词-2026-12-01.md` / `packaging-2026-12-20-v1134/RESULT.md` 的 Release 状态；`technique/README.md` 日志节数 101 → 102。
