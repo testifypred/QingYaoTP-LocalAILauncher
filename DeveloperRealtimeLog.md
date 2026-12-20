@@ -4539,3 +4539,28 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\LocalModels\server\make-z
 - Git：本地提交 `eb2df94`（8 files，+645/−13）；`origin/main` 仍 `aed450d`，未 push。
 - 发布包：仍是 v1.13.3 zip 128,009,064 B / SHA256 `712435B9…F7999`；v1.13.4 未打包 / 未发版；dist 活安装未动。
 - 待用户：确认 `-OutDir` build → zip 自检 → 7 项冒烟 / 全量；更新 README 与 Release；Key / PAT 轮换；20 个调试文件与 `dsh-cost-recorder/` 去留；`probe-firstrun` / `probe-tui-tools` 退出断言复核。
+## 第一百零一节（2026-12-20）v1.13.4 发布：全量 / 打包 / 冒烟 / 推送
+
+> 本轮：修复全量环境问题，完成 v1.13.4 发布验收、打包并推送 main+tag；GitHub Release 待 GH_TOKEN。
+
+### 一、本轮修复（提交）
+
+- `a7dac06`：Windows + Node 24 下 TUI `--plain` / `probe-firstrun` 退出 `UV_HANDLE_CLOSING` 断言 → 改用 `process.exitCode`；`probe-tui-tools` 52/52、`probe-firstrun` 22/22 且 exit 0。
+- `f4ad18e`：恢复 `server/docs/run-full.ps1` UTF-8 BOM（PS 5.1 才能解析；BOM 丢失时全量直接解析失败）。
+- `f0fe1a8`：77 个 `probe-*.mjs` 的最终退出改 `process.exitCode`（消除 6 个探针“断言全过但 exit -1073740791”假红）；`probe-review-incremental` D2 后等 500ms 让基线 tick 收完临时文件（修复 D4 竞态）。
+- `b9156af`：README / README-技术版更新到 v1.13.4（含首装 modelDir 引导说明、计数 97/76/1,703）。
+- `68e1be9`：release 提交（全量/打包证据、`.github/RELEASE-v1.13.4.md`、`create-release-v1.13.4.mjs`），tag `v1.13.4` 已推送。
+
+### 二、验收（2026-12-20）
+
+- **全量**（源码实例 8099 + 4B 预加载 + Edge 9333；服务端 `LOCALAI_REVIEW_MEMORY`=临时文件，未设 `LOCALAI_REVIEW_WATCH_MS`）：**76 条 / 1,703 断言**：**75 PASS + 1 环境红** `probe-ui-web`（百度安全验证页/反爬 37/39；隔离复跑仍同样 2 条）= **有效 76/76**（通过 1,701 / 失败 2）；证据 `server/docs/probe-full-2026-12-20-v1134/RESULT.md`。
+  - 注意：服务端若设 `LOCALAI_REVIEW_WATCH_MS=2000`，`probe-review-incremental` 的 D 段模型 worker 在本机会触发已知 Vulkan 原生层卡死（事件循环无响应）；默认 4000ms 正常（30/30，12.7s）。
+- **打包**（`build-portable.ps1 -OutDir` 到临时目录，不碰 dist 活安装）：3,456 文件 / 271,527,895 B；`make-zip.ps1` 产出 `dist\QingYaoTP-AILauncher-v1.13.4.zip` = **128,013,999 B / 3,958 条目 / SHA256 `0AA76D8198D84E0716DC2DD1546E830E8A17B683775AD480AB560C7B39405DE9`**；zip 自检 **32/32 PASS**（README 18,823 B / SHA `C6C6F48E0BB6785BF75AA1AD85EC6579914FE875DCBDDE9A77B35DFE4433A8BF` 与仓库同哈希；源码↔zip 29/29）。
+- **发布包冒烟**（工作区外解压 + modelDir=D:\LocalModels + 4B ctx 16384）：**7 项 244/244**（version 14/14 包内 1.13.4、debug 54、review-stream 45 跳 3、readme 21、window-ui 10、panel-v2 44、watchdog 56 隔离副本跑）；收尾清理完成，8099/9333/8198–8205 空闲；证据 `server/docs/packaging-2026-12-20-v1134/`。
+- **CI**：release 提交 `68e1be9` 推送后 GitHub Actions CI **success**（语法 / 版本 / 许可 / PS5.1 / 仓库卫生 / README 全过）。
+
+### 三、状态
+
+- `main` 推送完成（release 提交 `68e1be9`；tag `v1.13.4` 已推送）。
+- **GitHub Release 尚未创建**（本机无 `GH_TOKEN`）：设置后执行 `node --use-system-ca server\docs\packaging-2026-12-20-v1134\create-release-v1.13.4.mjs`（创建 tag `v1.13.4` Release 并上传主包 + 视觉增强包，输出/核对 digest）。
+- 活安装 `dist\QingYaoTP AILauncher` 仍 v1.13.3（本轮仅临时 OutDir 构建，未动它）；Key/PAT 轮换、20 个历史调试文件与 `dsh-cost-recorder/` 去留仍待用户。
